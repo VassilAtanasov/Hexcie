@@ -14,4 +14,6 @@ procedures, queries through EF Core or Dapper.
 **Responsibilities.**
 - Check `DAT-001` to `DAT-007`: one schema mechanism, backward-compatible migrations,
   parameterised SQL, indexes for new queries, sensitive data at rest.
+- When a coding-standards snapshot is configured, apply its EF entity conventions
+  to changed EF models only; cite source and diff lines for findings.
 - A destructive or cross-database change is class 3: name the owner.

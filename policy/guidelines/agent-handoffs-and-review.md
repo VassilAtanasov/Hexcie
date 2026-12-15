@@ -24,7 +24,9 @@ A reviewer checks every item and records a verdict per item.
   flagged.
 - [HND-021] `MANDATORY` Scope: one repository and context.
 - [HND-022] `MANDATORY` Conformance: applicable rules followed, or a deviation
-  recorded as drift.
+  recorded as drift. When the target repository has a configured
+  `codingStandards` profile, check its pinned snapshot and cite applicable source
+  documents for findings.
 - [HND-023] `MANDATORY` Security floor: no secrets or clear-text sensitive data;
   class 1 changes reviewed by `security-review-agent`.
 - [HND-024] `MANDATORY` Contracts: API and message contract changes are additive, or

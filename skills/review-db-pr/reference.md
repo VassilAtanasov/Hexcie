@@ -72,6 +72,7 @@ Where the repository's schema is a DACPAC or SQL scripts, EF never owns the sche
 | EF-10 | must | One operation at a time per `DbContext`: no `Task.WhenAll` over a shared context, no singleton or static context. |
 | EF-11 | must | Raw SQL only via the interpolated `FromSql`/`ExecuteSql` overloads; never `FromSqlRaw`/`ExecuteSqlRaw` with concatenated input. |
 | EF-12 | note | `EF.CompileQuery`, `EF.Parameter`, `EF.Constant` only with workload evidence. |
+| EF-13 | should | When a pinned coding-standards snapshot is configured, changed EF entity classes follow its applicable audit-base, generated-key, nullability and navigation-property conventions. Cite the standard and changed line. Apply only where the snapshot actually states the convention; do not invent a project convention or apply this rule to SQL-only changes. |
 
 ## E. Dapper
 
@@ -130,6 +131,8 @@ PR: !<id>  head: <sha>  repo: <repo> (<repoType>)  round: <n>
 Roles: <lead reviewer> [+ data-engineer-agent] [+ security-review-agent]
 DB files: schema <n>, EF <n>, Dapper <n>, tests <n>
 Runtime verify: done on SCRATCH_<Repo>_<PR> | not run
+
+Coding standards: <none | source revision, documents checked>
 
 | # | Sev | Rule | File:line | Finding | Fix |
 |---|-----|------|-----------|---------|-----|

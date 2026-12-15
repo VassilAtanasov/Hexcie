@@ -33,6 +33,8 @@ Not for: designing the schema (refine-pbi), tuning a live database, or stores ot
 - **Findings first, writes on a yes.** Show the findings table in chat. Post PR threads only after the user says yes to posting, and open a fix branch only after a separate yes to fixing. Each yes covers that PR and that round only.
 - **Evidence or it is a note.** Every finding names `file:line` in the diff and a rule id from [reference.md](reference.md) (`DAT-*`, `SCH-*`, `SQL-*`, `EF-*`, `DAP-*`, `CON-*`) or a policy citation. A finding without both is a `note`.
 - **Evidence gating.** A missing `HasIndex` does not prove a missing index: read the schema source (scripts or migrations). A load-mutate loop with one `SaveChanges` is not N+1. `AsNoTracking` matters only for tracked entity results. If nothing is wrong, say so; do not pad.
+- **Coding standards.** If the repository configures `codingStandards`, resolve its pinned source with `Get-HexcieCodingStandardsProfile` before posting threads or opening a fix branch, and save it under the run folder's `inputs/`. Apply only relevant DB/model requirements; report conflicts without changing the existing contract or schema mechanism. No profile preserves current behavior.
+- If a configured source cannot be read, a read-only review may still report partial findings, explicitly marked as standards-incomplete. Do not claim conformance or post findings/open a fix branch until the profile is resolved.
 - **An existing table is not a licence** (`SCH-*`). Flag the new code even when an older table has the same shape; name the older table as existing drift in a note.
 - **Unknown stays unknown** (`[GLB-012]`). Where a convention is not in reference.md, read the repository's existing tables first; ask the user only if they do not settle it.
 - **Never echo secrets, keys, connection strings or personal data** found in the diff (`[GLB-040]`). Cite `file:line` only; route to `security-review-agent`.
@@ -60,6 +62,7 @@ Copy and track:
 ```
 review-db-pr <PR>:
 - [ ] Resolve repo, type, default branch, roles; announce
+- [ ] Resolve and snapshot the configured standards profile, if any
 - [ ] Select the DB file set (stop if empty)
 - [ ] Read the context around each changed object
 - [ ] Check A–F from reference.md
@@ -74,6 +77,12 @@ review-db-pr <PR>:
 Repo, repo type and `defaultBranch` from the config (`workspace.repositories`, `[GLB-002]`). Lead reviewer and change classes from `${PLUGIN_ROOT}/policy/orchestration/routing.json` (routing.md steps 1 to 4). Class 3 applies when the diff is destructive or crosses databases. State the role and its basis.
 
 Run folder: `.hexcie/review-db-pr/<PR>/` at the workspace root (`workspace.root`), beside build-pbi's run folders (`--local`: `.hexcie/review-db-pr/local-<branch>/`). Never commit it.
+
+If the repository has a configured coding-standards profile, resolve it at its
+pinned commit and save the snapshot as `inputs/coding-standards.md`. The DB review,
+any findings posted after the user's yes, and any separately approved fix branch
+must use that same snapshot. A missing, changed, or unreadable configured source
+blocks writes; do not refresh it silently.
 
 ### 2. Select the DB file set
 
@@ -94,6 +103,9 @@ Read each new or changed table script or migration in full, the parent tables it
 - **B. Deployment safety:** `SQL-D*`.
 - **C. T-SQL quality and security:** `SQL-Q*`, `SQL-S*`.
 - **D. EF Core:** `EF-*`, only when EF is in the set.
+- For changed EF entities, also apply `EF-13` when the configured standards
+  snapshot documents entity or key conventions. Do not apply entity-class rules
+  to SQL-only changes.
 - **E. Dapper:** `DAP-*`, only when Dapper is in the set.
 - **F. Consistency and tests:** `CON-*`.
 

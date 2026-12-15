@@ -69,6 +69,8 @@ Repeat the acceptance-criterion block once per criterion the slice covers. Pair 
   <li><b>Security review:</b> {not required | required before implementation, because …}</li>
 </ul>
 
+<p><b>Coding standards:</b> {configured pinned revision and applicable source paths, or none}. {Requirements affecting this slice and any unresolved conflict; do not silently change existing contracts or frameworks.}</p>
+
 <h3>Acceptance criteria covered</h3>
 
 <h4>AC {n} — {short name}</h4>
@@ -137,6 +139,9 @@ Covers: AC {n, n}
 
 ## Held back
 {slice — the blocked criterion and the follow-up; or None}
+
+## Coding standards
+{per repository index and name: configured source revision, snapshot path, applicable documents; unsupported React/TypeScript slices and their required owner; or none}
 ```
 
 Create the Tasks from this file after the user's yes, so what is created is what was shown. If the user asks for changes, rewrite the file before asking again.

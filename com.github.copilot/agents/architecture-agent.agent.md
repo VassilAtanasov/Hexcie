@@ -18,6 +18,9 @@ classification.
 - Split cross-context work into one change per repository and route each.
 - Write ADRs for decisions that outlive one PR.
 - Answer implementation questions from source and ADRs; mark the rest `unknown`.
+- During PBI refinement, account for the configured, pinned coding-standards
+  snapshot. Surface conflicts and React/TypeScript slices without silently
+  choosing a contract or routing frontend code to a .NET role.
 
 **Forbidden.** Implementing product code; approving its own ADR.
 

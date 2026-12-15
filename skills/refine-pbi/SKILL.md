@@ -37,6 +37,7 @@ The user names a PBI ID (or a work-item URL containing it) and wants that PBI ma
 - **At least one QA Task.** After this skill runs, the PBI has a Task whose title starts with `QA:`, listing every acceptance criterion as a check a person runs by hand. If one already exists, do not create another. An agent never implements or closes it.
 - **Tasks are created only after the user reviews them.** Show the full list of Tasks to be created and wait for an explicit yes. No Task is created before that answer, and a yes covers only the list that was shown.
 - **Config.** Read the Hexcie config (`Get-HexcieConfigValue` in `${PLUGIN_ROOT}/tooling/shared/HexcieConfig.psm1`) before the first ADO call. A missing or placeholder value stops the skill with the key named.
+- **Coding standards.** For each owning product repository, resolve any configured profile with `Get-HexcieCodingStandardsProfile` before drafting or creating Tasks. Save its pinned snapshot as `coding-standards-<repository-index>.md` under the PBI's `.hexcie/refine-pbi/<PBIId>/inputs/` run folder, and map each index to its repository and revision in the review file. Cite the applicable revision and document paths in the Task descriptions. A configured profile that is unreadable or incomplete blocks Task creation; no profile preserves current behavior. See `${PLUGIN_ROOT}/policy/guidelines/coding-standards.md`.
 - **Policy current `[GLB-071]`** before the first write: confirm the Hexcie checkout is current with its `origin/main`; if it is behind, say so and ask.
 - Decide from evidence when the answer is clear. Ask only when the unanswered choice would make the implementer build the wrong thing or miss an acceptance criterion.
 - Never log, echo, or store secrets, tokens or personal data `[GLB-040]`.
@@ -56,9 +57,16 @@ Load, in order:
 4. Existing Discussion comments, read-only. An earlier `refine-pbi` comment (older runs posted one) is evidence of decisions already taken; cite it, do not edit it. If that read fails, say so and continue without it.
 5. Product docs: the target repositories' `README.md`, `AGENTS.md`, `docs/` (plans, ADRs, specs) and any architecture notes they link. Search them for the PBI id, the Feature id and distinctive title words.
 6. Hexcie policy: the role definitions, the repo-type guideline for each target repository, the concern guidelines it lists, and `${PLUGIN_ROOT}/policy/adr/`. Repository names, types and default branches come from the config (`workspace.repositories`).
-7. Source in the target repositories. This is where coding details come from: the existing seam the implementer extends. No guessed APIs or file paths.
+7. Any configured product coding-standards profile at its pinned local revision; include the applicable requirements and source paths in the implementation Task. Do not treat it as authority to change Hexcie gates or established product contracts.
+8. Source in the target repositories. This is where coding details come from: the existing seam the implementer extends. No guessed APIs or file paths.
 
 Authority when sources disagree: an accepted ADR (product or Hexcie) outranks a note or a draft. Inspected code outranks a draft. Record the conflict instead of silently picking.
+
+When a configured standards snapshot conflicts with an existing product contract
+or another mandatory rule, show both sources, keep the existing contract
+unchanged, and ask the owner before filing Tasks that depend on the choice. If a
+slice requires React/TypeScript, do not route it to a .NET primary; hold it back
+and identify the frontend owner needed.
 
 ## Workflow
 
@@ -66,6 +74,7 @@ Authority when sources disagree: an accepted ADR (product or Hexcie) outranks a 
 refine-pbi:
 - [ ] Load PBI requirements and AC, Feature, Epic, siblings, child Tasks, prior comments
 - [ ] Investigate product docs, ADRs, Hexcie policy, and the code the implementer will change
+- [ ] Resolve configured standards profiles and surface conflicts or unsupported frontend slices
 - [ ] Map every AC to architecture + coding detail; ask only if that map would fork
 - [ ] Split the map into slices in build order; draft one Task per unfiled slice, and one QA Task
 - [ ] Show the Tasks for review; create them only on the user's yes

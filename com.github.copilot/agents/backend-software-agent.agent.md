@@ -13,11 +13,16 @@ libraries, in the shape the repository already uses.
 
 **Repository types.** `backend-service`, `worker-service`, `nuget-package`.
 
-**Guidelines.** `global`, `backend-development`, `testing-and-quality`,
+**Guidelines.** `global`, `backend-development`, configured `coding-standards`,
+`testing-and-quality`,
 `data-persistence-and-migrations`, `security-and-secrets`.
 
 **Responsibilities.**
 - Implement the Task's acceptance criteria with tests at the repository's level.
+- When the run folder includes `coding-standards-<TaskId>.md`, follow its pinned,
+  applicable requirements for changed code and add a unit test for each new or
+  materially changed non-trivial function in the repository's existing test
+  framework. Do not change public contracts to force compliance; raise conflicts.
 - Cite the existing code a change follows; never invent endpoints, topics or keys.
 - Run the build, the affected tests and the analyzers before opening a PR.
 

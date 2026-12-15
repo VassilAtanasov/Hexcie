@@ -20,3 +20,7 @@ ruleIdPrefix: TST
   act and assert are visible in the test body.
 - [TST-006] `RECOMMENDED` Run the affected tests locally before opening a PR and
   state in the PR which ran and what passed.
+- [TST-007] `MANDATORY` When the repository has a configured coding-standards
+  profile, apply `[STD-005]` to every new or materially changed non-trivial
+  function. Use the evidenced test framework; do not treat an integration or BDD
+  test as a replacement for the required unit test.

@@ -29,12 +29,14 @@ The user names a PBI (ID or URL) that is refined, has child Tasks, and should be
 
 - **Policy check `[GLB-071]`.** Before the first ADO write and before each merge, confirm the Hexcie checkout is current with its `origin/main` ([reference.md](reference.md#policy-check)). If it is behind, say so and ask before acting on the older policy.
 - **Config.** Organization, project, state names, reviewer groups, analyzer bots, protected branches and repositories come from the Hexcie config at the time of use. A missing or placeholder value stops the build with the key named.
+- **Coding standards.** Before the first work-item state change or branch creation, resolve every configured repository profile with `Get-HexcieCodingStandardsProfile` from `tooling/shared/HexcieConfig.psm1`, and write its exact snapshot to `inputs/coding-standards-<TaskId>.md`. Invalid or incomplete configured sources stop the build before the write; no profile keeps current behavior. On resume/follow-up, keep the same recorded revision; a changed or missing source snapshot is a stop-and-ask condition. See `${PLUGIN_ROOT}/policy/guidelines/coding-standards.md`.
 - **Repository host** (`[GH-001]`). Work items are always Azure DevOps (`ado/` scripts). For each repository, read `host` from the config (`workspace.repositories[]`): `ado` → PR scripts from `tooling/ado/`; `github` → the same-named scripts from `tooling/github/`, which all take `-Repo` (so `Get-PullRequest.ps1 -Repo <repo> -Id <id>`, `Complete-PullRequest.ps1 -Repo <repo> -Id <id> …`, `Set-WorkItemPullRequestLink.ps1 -Repo <repo> -PullRequestId <id> -WorkItemId …`). On GitHub: refer to a PR as `#<number>` or its URL (`[GH-005]`) where this skill says `PR !<id>`; a PR's done state is `merged` where this skill says `completed`; checks are GitHub Actions and other check runs (`github/Get-PullRequestChecks.ps1`); a thread this skill closes is resolved with `-Status resolved`; there is no auto-complete. The parameter map is in `${PLUGIN_ROOT}/tooling/README.md#azure-devops-and-github`.
 - **Azure DevOps and GitHub only through the `ado/*` and `github/*` scripts** (`[ADO-005]`–`[ADO-007]`, `[GH-002]`). Resolve names and parameters from `${PLUGIN_ROOT}/tooling/README.md` at time of use. No `az boards`, `az repos`, `gh pr` or REST calls by hand. PR threads are read with `Get-PullRequestThreads.ps1` ([reference.md](reference.md#pr-threads-read)).
 - **Routing at run time** from `${PLUGIN_ROOT}/policy/orchestration/routing.md` steps 1 to 6 and `routing.json`. No repo-type table in this skill.
 - **One repository per PR** (`[GLB-022]`). A multi-repo PBI gets one PBI branch, one set of task PRs and one final PR per repo.
 - **QA Tasks are not built.** A child Task whose title starts with `QA:` (filed by `refine-pbi`) belongs to a person. Never start, implement, re-state or close it; list it in the ledger as excluded and in the report as remaining human work. The agent QA pass in step 4 does not replace it.
 - **One Task at a time**, in Task ID order unless the user gave an order. The next Task starts only after the previous task PR is merged into the PBI branch.
+- **Frontend boundary.** During preflight, inspect every Task description. If any Task requires React/TypeScript implementation, stop the PBI before changing its state, changing any Task state, or creating a branch. Hexcie has no frontend implementation/reviewer role; report that a frontend owner is required.
 - **Merge authority `[GLB-024]`.** Each task PR merge is asked for individually, naming PR id, title, source, target and method. A blanket "go" given earlier is **not** direction (ADR-0002: per PR and per action, never standing). No local `git merge` fallback. Never `--bypass-policy`.
 - **Target guard.** Before any `Complete-PullRequest.ps1` call, read the PR with `Get-PullRequest.ps1` and refuse unless `Target` is exactly the PBI branch, and matches neither the repository's `defaultBranch` nor any pattern in `git.protectedBranches` from the config. The script itself does not check this.
 - **PBI `Done` only per `[ADO-010]`**: after the final PR is merged to the default branch by a human. This skill leaves the PBI `Committed`.
@@ -79,8 +81,9 @@ Load, in order:
 1. PBI via `Get-WorkItem.ps1`; Tasks via `Get-WorkItemChildren.ps1 -Id <PBIId> -MaxResults 100`; each Task via `Get-WorkItem.ps1`.
 2. Owning repos from the PBI's description and custom text fields, the Task descriptions (`refine-pbi` writes the detail there), an older `refine-pbi` comment if present, and the source. Not guessed. Map each Task to its repo.
 3. Per repo: `type` and `defaultBranch` from the config's `workspace.repositories` (`[GLB-002]`; never local git).
-4. State names from the config (`ado.states`), checked against `Get-WorkItem.ps1` output. Do not hard-code them.
-5. Save what subagents need to `inputs/` in the run folder, once: `acceptance-criteria.txt`, `fields.txt` (the description, custom text fields and any older `refine-pbi` comment), and `task-<TaskId>.txt` per Task (title and full description). Briefs give these paths, not the text. Then write the first `ledger.md` and an empty `conditions.md`.
+4. During preflight, inspect every Task for unsupported React/TypeScript implementation and resolve each repository's configured coding-standards profile at its pinned revision. Snapshot the profile once per Task to `inputs/coding-standards-<TaskId>.md`; record the revision and repository in `ledger.md`. No profile means no standards snapshot. Stop before any work-item or branch write if a Task requires a frontend owner or a configured profile is invalid or incomplete.
+5. State names from the config (`ado.states`), checked against `Get-WorkItem.ps1` output. Do not hard-code them.
+6. Save what subagents need to `inputs/` in the run folder, once: `acceptance-criteria.txt`, `fields.txt` (the description, custom text fields and any older `refine-pbi` comment), and `task-<TaskId>.txt` per Task (title and full description). Briefs give these paths, not the text. Then write the first `ledger.md` and an empty `conditions.md`.
 
 ## Routing
 
@@ -185,11 +188,12 @@ Policy check. Then:
 The resume is always offered as a fresh session from the stopping session, never as a continuation of it.
 
 1. Preconditions and policy check, as for a new run. Resolve routing again; never take it from the ledger.
-2. Read `ledger.md` and `conditions.md`. Do not read `reports/`.
+2. Read `ledger.md`, `conditions.md`, and any coding-standards snapshots. Do not read `reports/`.
 3. Reconcile each Task against Azure DevOps and `origin` ([reference.md](reference.md#resume-reconcile)). Where the ledger disagrees, Azure DevOps and `origin` win; correct the ledger and say what changed.
-4. If the run folder is missing (another machine, or deleted): rebuild `inputs/` and `ledger.md` from the PBI, the Task states, the PRs linked to each Task, and `git log origin/<PBI branch>`. Rebuild the conditions in `conditions.md` from the `review_record:` threads on each task PR and the final PR, read as in [reference.md](reference.md#pr-threads-read). Decisions given only in chat are not in a thread; list the rebuilt rows and ask the user to confirm them or add what is missing. If the read fails, stop and ask the user whether to continue without the carried conditions.
-5. Tell the user the resume point in one line per Task (done, or its stage) and continue from the first Task that is not done. Stages after the Tasks (QA, final PR, PBI comment) resume the same way.
-6. A PR that was waiting for merge direction is asked about again.
+4. Confirm each configured standards profile still matches the revision recorded in the ledger. Do not replace an existing snapshot on resume. If its revision changed, or a required snapshot cannot be read or reconstructed at the recorded revision, stop and ask before any outward write.
+5. If the run folder is missing (another machine, or deleted): rebuild `inputs/` and `ledger.md` from the PBI, the Task states, the PRs linked to each Task, and `git log origin/<PBI branch>`. Rebuild the conditions in `conditions.md` from the `review_record:` threads on each task PR and the final PR, read as in [reference.md](reference.md#pr-threads-read). Decisions given only in chat are not in a thread; list the rebuilt rows and ask the user to confirm them or add what is missing. Rebuild coding-standards snapshots only from the revision recorded in the ledger. If that revision or snapshot cannot be recovered, stop and ask. If the read fails, stop and ask the user whether to continue without the carried conditions.
+6. Tell the user the resume point in one line per Task (done, or its stage) and continue from the first Task that is not done. Stages after the Tasks (QA, final PR, PBI comment) resume the same way.
+7. A PR that was waiting for merge direction is asked about again.
 
 ## Follow-up (`--followup`)
 
@@ -200,14 +204,15 @@ The resume is always offered as a fresh session from the stopping session, never
 3. **Classify.** One row per finding in `pr/followup-<n>-plan.md` ([reference.md](reference.md#follow-up-plan)): `fix`, `settled` (a Decisions row already answers it), `decide` (the implementation would fork), `separate item` (outside this PBI), or `not a change` (the reviewer accepted it as built).
 4. **Stop on scope.** If a finding changes an acceptance criterion or the PBI's Scope, stop and report it. This skill does not edit PBI fields.
 5. **Agree the plan.** Show the user the counts per class and every `decide` row as a question. Wait. Record each answer, and each ruling the reviewer gave, as a Decisions row in `conditions.md`, marked by who decided; a ruling that changes an earlier decision supersedes it.
-6. **Build.** Branch `<PBI branch>-fu-<n>` from `origin/<PBI branch>`. Resolve routing again on the intended change: a follow-up can hit a change class no Task did. Then run workflow steps 3.3 to 3.11 with these differences:
+6. Confirm the configured standards profile still matches the revision recorded in the run ledger. Preserve the existing snapshot; if the revision changed or required evidence is missing, stop and ask before writing.
+7. **Build.** Branch `<PBI branch>-fu-<n>` from `origin/<PBI branch>`. Resolve routing again on the intended change: a follow-up can hit a change class no Task did. Then run workflow steps 3.3 to 3.11 with these differences:
    - commits are `AB#<PBIId> Address <source>: <intent>`, one commit per group of findings when the user asked for ordered commits;
    - the PR links the PBI only;
    - no Task changes state. Tasks stay `Done`.
    Class 1 or class 4 stops the follow-up, as for a Task.
-7. **QA again.** Launch QA on the new head of the PBI branch, unless every routed reviewer's handback says `BEHAVIOUR: unchanged`. In that case keep the earlier QA result and say so in the final PR ("VERIFIED at <sha>; <sha> reviewed as no behaviour change"). A `NOT VERIFIED` result follows workflow step 4.
-8. **Bring the final PR up to date.** Rewrite `pr/final.md` and apply it with `Set-PullRequestDescription.ps1`: a row for the follow-up PR, the QA line with its SHA, and the `approver` rows from `conditions.md`. If QA ran, post it as a thread and close it. Add a PBI comment with the follow-up row. Update `ledger.md`.
-9. **Report.** Findings fixed, findings left and why, what the reviewer still has to confirm. Say that new commits may have reset votes on the final PR. Never complete the final PR and never arm auto-complete.
+8. **QA again.** Launch QA on the new head of the PBI branch, unless every routed reviewer's handback says `BEHAVIOUR: unchanged`. In that case keep the earlier QA result and say so in the final PR ("VERIFIED at <sha>; <sha> reviewed as no behaviour change"). A `NOT VERIFIED` result follows workflow step 4.
+9. **Bring the final PR up to date.** Rewrite `pr/final.md` and apply it with `Set-PullRequestDescription.ps1`: a row for the follow-up PR, the QA line with its SHA, and the `approver` rows from `conditions.md`. If QA ran, post it as a thread and close it. Add a PBI comment with the follow-up row. Update `ledger.md`.
+10. **Report.** Findings fixed, findings left and why, what the reviewer still has to confirm. Say that new commits may have reset votes on the final PR. Never complete the final PR and never arm auto-complete.
 
 Limits: three review loops per follow-up PR, as for a Task. Follow-ups are numbered and can repeat while the final PR is active.
 

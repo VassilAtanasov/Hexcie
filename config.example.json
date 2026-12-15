@@ -35,7 +35,8 @@
         "name": "<Azure DevOps repository name>",
         "host": "ado",
         "type": "backend-service",
-        "defaultBranch": "main"
+        "defaultBranch": "main",
+        "$comment": "Optional: add codingStandards with a local Git checkout path and full commit SHA; see README.md."
       },
       {
         "name": "<GitHub repository name>",

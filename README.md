@@ -36,6 +36,26 @@ Set `HEXCIE_CONFIG` to use another path. A value left as `<placeholder>` makes t
 
 Each repository in `workspace.repositories` names its `host`: `ado`, or `github` with `github: <owner>/<name>`. For a GitHub repository, connect it to Azure Boards (the Azure Boards app) so `AB#<id>` mentions link PRs to work items.
 
+### Optional product coding standards
+
+Opt in for an individual .NET product repository by adding a local checkout path
+and full commit SHA to its entry in `workspace.repositories`:
+
+```json
+"codingStandards": {
+  "path": "C:\\path\\to\\coding-standards",
+  "revision": "0123456789abcdef0123456789abcdef01234567"
+}
+```
+
+Hexcie reads the applicable Markdown documents at that exact commit into the
+workflow run folder. Keep the standards repository checked out locally and make
+the pinned commit available in its object database. Hexcie does not fetch,
+switch branches, execute standards content, or modify that checkout. An absent
+profile preserves current behavior; a configured profile with a missing path,
+revision, or required document blocks the affected write. Review the
+[profile scope and conflict rules](policy/guidelines/coding-standards.md).
+
 Prerequisites: PowerShell 7, the Azure CLI with the `azure-devops` extension (`az login`), git, and the GitHub CLI (`gh auth login`) when any repository is on GitHub.
 
 ## Develop
