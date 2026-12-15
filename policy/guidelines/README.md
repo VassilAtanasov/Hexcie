@@ -21,6 +21,7 @@ reused; a retired rule keeps its id with a note saying why.
 | `GLB` | [`global.md`](global.md) |
 | `HND`, `SOD` | [`agent-handoffs-and-review.md`](agent-handoffs-and-review.md) |
 | `ADO` | [`azure-devops-integration.md`](azure-devops-integration.md) |
+| `GH` | [`github-integration.md`](github-integration.md) |
 | `ENV` | [`agent-environment-and-tooling.md`](agent-environment-and-tooling.md) |
 | `BE` | [`backend-development.md`](backend-development.md) |
 | `TST` | [`testing-and-quality.md`](testing-and-quality.md) |

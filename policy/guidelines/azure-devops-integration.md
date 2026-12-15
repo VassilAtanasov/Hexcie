@@ -7,10 +7,12 @@ ruleIdPrefix: ADO
 
 # Azure DevOps integration
 
-Work items and pull requests live in the Azure DevOps organization and project
-named in the Hexcie config (`ado.orgUrl`, `ado.project`). State names and work item
+Work items live in the Azure DevOps organization and project named in the Hexcie
+config (`ado.orgUrl`, `ado.project`). State names and work item
 type names also come from the config (`ado.states`, `ado.processWorkItemTypes`),
-because process templates differ.
+because process templates differ. Repositories can be in Azure DevOps or on GitHub;
+the pull request and tooling rules here apply to Azure DevOps repositories, and
+[`github-integration.md`](github-integration.md) covers GitHub ones.
 
 ## Work items
 

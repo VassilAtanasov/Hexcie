@@ -13,7 +13,8 @@ the PR description and stops for the human. ([ADR-0001](../adr/ADR-0001-human-ap
 | 5 | Public API (external consumers) | `architecture-agent` | API owner approves |
 | 6 | Branch, release or repository governance | `architecture-agent` | Repository owner approves |
 
-The reviewer groups that hold these approvals in Azure DevOps come from the config
+A GitHub repository holds these approvals through branch protection and required
+reviewers on the repository ([GH-006]). The reviewer groups that hold these approvals in Azure DevOps come from the config
 (`review.requiredReviewerGroups`, `review.dbReviewerGroup`).
 
 ## What the agent may do inside a gate

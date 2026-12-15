@@ -63,4 +63,24 @@ function Get-HexcieConfigValue {
     return $node
 }
 
-Export-ModuleMember -Function Get-HexcieConfigPath, Get-HexcieConfig, Get-HexcieConfigValue
+function Get-HexcieRepository {
+    # One entry of workspace.repositories by name, as a hashtable. 'host' defaults
+    # to 'ado'; a GitHub repository has host 'github' and github '<owner>/<name>'.
+    param(
+        [Parameter(Mandatory)][string]$Name,
+        [hashtable]$Config
+    )
+    if (-not $Config) { $Config = Get-HexcieConfig }
+    $repos = @(Get-HexcieConfigValue -Key 'workspace.repositories' -Config $Config)
+    $entry = $repos | Where-Object { $_ -is [System.Collections.IDictionary] -and $_['name'] -eq $Name } | Select-Object -First 1
+    if (-not $entry) { throw "Repository '$Name' is not listed in workspace.repositories in the Hexcie config." }
+    $result = @{} + $entry
+    if (-not $result.Contains('host') -or [string]::IsNullOrWhiteSpace("$($result['host'])")) { $result['host'] = 'ado' }
+    $result['host'] = "$($result['host'])".ToLowerInvariant()
+    if ($result['host'] -notin @('ado', 'github')) {
+        throw "Repository '$Name' has host '$($result['host'])' in the Hexcie config; use 'ado' or 'github'."
+    }
+    return $result
+}
+
+Export-ModuleMember -Function Get-HexcieConfigPath, Get-HexcieConfig, Get-HexcieConfigValue, Get-HexcieRepository

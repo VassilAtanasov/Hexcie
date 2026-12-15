@@ -1,14 +1,14 @@
 # Hexcie
 
-Hexcie is an agent plugin for GitHub Copilot in VS Code: a .NET coding agent for teams that plan and ship work in Azure DevOps and run on Azure. It refines PBIs and Bugs, builds a PBI through small reviewed PRs, and reviews database changes, under a written policy of approval gates and independent review. It is company-agnostic: everything about the company it serves lives in a local config file.
+Hexcie is an agent plugin for GitHub Copilot in VS Code: a .NET coding agent for teams that plan work on Azure DevOps boards, keep code in Azure DevOps or GitHub repositories (with Azure Pipelines or GitHub Actions), and run on Azure. It refines PBIs, builds a PBI through small reviewed PRs, and reviews database changes, under a written policy of approval gates and independent review. It is company-agnostic: everything about the company it serves lives in a local config file.
 
 It packages (Agent Plugins 1.0 layout, manifest in [`plugin.json`](plugin.json)):
 
 - **Hexcie agent** (`com.github.copilot/agents/hexcie.agent.md`): pick **Hexcie** in the Copilot Chat agent dropdown. It routes work to the matching skill.
 - **Role agents** (`com.github.copilot/agents/*-agent.agent.md`): architecture, backend implementer, backend reviewer, security, data and platform roles. They are hidden from the dropdown; Hexcie runs them as subagents.
-- **Skills** (`skills/`): `refine-pbi`, `refine-bug`, `build-pbi`, `review-db-pr`. Run one with `/refine-pbi 1234` and so on.
+- **Skills** (`skills/`): `refine-pbi`, `build-pbi`, `review-db-pr`. Run one with `/refine-pbi 1234` and so on.
 - **Policy** (`policy/`): rules (GLB, HND, SOD, ADO, BE, TST, DAT, SEC, ENV), repo-type guidance, approval classes 1–6, routing and ADRs. Start at [policy/AGENTS.md](policy/AGENTS.md).
-- **Tooling** (`tooling/`): PowerShell 7 modules and scripts for Azure DevOps work items, branches and PRs through the az CLI. See [tooling/README.md](tooling/README.md).
+- **Tooling** (`tooling/`): PowerShell 7 modules and scripts for Azure DevOps work items and PRs (az CLI) and for GitHub PRs, review threads and Actions checks (gh CLI). See [tooling/README.md](tooling/README.md).
 
 ## Install in VS Code
 
@@ -34,7 +34,9 @@ Copy-Item ./config.example.json ~/.hexcie/config.json
 
 Set `HEXCIE_CONFIG` to use another path. A value left as `<placeholder>` makes the tooling stop with the key's name.
 
-Prerequisites: PowerShell 7, the Azure CLI with the `azure-devops` extension (`az login`), and git.
+Each repository in `workspace.repositories` names its `host`: `ado`, or `github` with `github: <owner>/<name>`. For a GitHub repository, connect it to Azure Boards (the Azure Boards app) so `AB#<id>` mentions link PRs to work items.
+
+Prerequisites: PowerShell 7, the Azure CLI with the `azure-devops` extension (`az login`), git, and the GitHub CLI (`gh auth login`) when any repository is on GitHub.
 
 ## Develop
 

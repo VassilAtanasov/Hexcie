@@ -72,7 +72,7 @@ Describe 'Custom agents' {
 }
 
 Describe 'Skills' {
-    It '<_> has a SKILL.md whose name matches its folder' -ForEach @('refine-pbi', 'refine-bug', 'build-pbi', 'review-db-pr') {
+    It '<_> has a SKILL.md whose name matches its folder' -ForEach @('refine-pbi', 'build-pbi', 'review-db-pr') {
         $fm = Get-FrontMatter (Join-Path $Root "skills/$_/SKILL.md")
         $fm['name'] | Should -Be $_
         $_ | Should -Match '^[a-z0-9-]{1,64}$'

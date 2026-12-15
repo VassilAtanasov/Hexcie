@@ -10,7 +10,7 @@
     {
       "name": "hexcie",
       "source": "./",
-      "description": "Hexcie orchestrates .NET coding agents on Azure DevOps work items: refine-pbi, build-pbi, refine-bug, review-db-pr.",
+      "description": "Hexcie orchestrates .NET coding agents on Azure DevOps work items, with code in Azure DevOps or GitHub: refine-pbi, build-pbi, review-db-pr.",
       "version": "0.2.0",
       "category": "development",
       "homepage": "https://github.com/VassilAtanasov/Hexcie",
@@ -21,8 +21,8 @@
         "azure-devops",
         "refine-pbi",
         "build-pbi",
-        "refine-bug",
-        "review-db-pr"
+        "review-db-pr",
+        "github"
       ]
     }
   ]

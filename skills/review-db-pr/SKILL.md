@@ -39,13 +39,14 @@ Not for: designing the schema (refine-pbi), tuning a live database, or stores ot
 - **Other people's threads.** Never reply on, resolve or close a thread this skill did not open. Never reply on the analyzer bot (`review.analyzerBots` in the config) or another bot's thread.
 - **Never deploy** a DACPAC or apply a migration to a shared environment. A scratch local catalog is allowed only on the user's yes ([Verify](#4-verify-optional)).
 - **Never merge**, arm auto-complete, or push to a default, release or environment branch (`[GLB-003]`, `[GLB-024]`).
-- Resolve `ado/*` script names from `${PLUGIN_ROOT}/tooling/README.md` at time of use.
+- Resolve `ado/*` and `github/*` script names from `${PLUGIN_ROOT}/tooling/README.md` at time of use.
+- **Repository host** (`[GH-001]`). Work items are always Azure DevOps (`ado/` scripts). For each repository, read `host` from the config (`workspace.repositories[]`): `ado` → PR scripts from `tooling/ado/`; `github` → the same-named scripts from `tooling/github/`, which all take `-Repo` (so `Get-PullRequest.ps1 -Repo <repo> -Id <id>`, `Complete-PullRequest.ps1 -Repo <repo> -Id <id> …`, `Set-WorkItemPullRequestLink.ps1 -Repo <repo> -PullRequestId <id> -WorkItemId …`). On GitHub: refer to a PR as `#<number>` or its URL (`[GH-005]`) where this skill says `PR !<id>`; a PR's done state is `merged` where this skill says `completed`; checks are GitHub Actions and other check runs (`github/Get-PullRequestChecks.ps1`); a thread this skill closes is resolved with `-Status resolved`; there is no auto-complete. The parameter map is in `${PLUGIN_ROOT}/tooling/README.md#azure-devops-and-github`.
 
 ## Inputs
 
 | Input | Use |
 |---|---|
-| PR id or URL | `Get-PullRequest.ps1 -Id <id> *>&1 \| Out-String` → repo, source, target, head SHA, status |
+| PR id or URL | Azure DevOps: `Get-PullRequest.ps1 -Id <id> *>&1 \| Out-String`; GitHub (a `github.com/<owner>/<name>/pull/<n>` URL, or a GitHub repo from the config with a number): `github/Get-PullRequest.ps1 -Repo <owner/name or config name> -Id <n>` → repo, source, target, head SHA, status |
 | `--local` | working tree and branch diff against `origin/<defaultBranch>` from the config (`workspace.repositories`) |
 | `--round <n>` | re-review after fixes; read the earlier report and check its findings plus the new commits |
 | optional PBI/Task id | intent and AC, via `Get-WorkItem.ps1` |
@@ -114,7 +115,7 @@ Then ask, and wait:
 
 One thread per finding with `New-PullRequestThread.ps1 -Repo <repo> -PullRequestId <id> -Comment <text>` in the [thread format](reference.md#thread-format), plus one summary thread that starts `review_record:` (verdict, head SHA, counts, under 1,500 characters). Record each thread id in the report. The sanctioned script opens PR-level threads; it has no file or line anchor today, so the first line of each thread names `file:line`. Do not hand-roll `az rest` calls to anchor them.
 
-On a later round, close the threads this skill opened whose finding is fixed (`Set-PullRequestThreadStatus.ps1 -Status fixed`), and leave the rest active.
+On a later round, close the threads this skill opened whose finding is fixed (`Set-PullRequestThreadStatus.ps1 -Status fixed`), and leave the rest active. On GitHub these findings are conversation comments, which cannot be resolved: reply `Fixed in <sha>` on each with `github/Add-PullRequestThreadComment.ps1` instead.
 
 ### 7. Fix (on a separate yes)
 

@@ -16,8 +16,7 @@
       "backlogItemDone": "Done"
     },
     "fields": {
-      "acceptanceCriteria": "Microsoft.VSTS.Common.AcceptanceCriteria",
-      "reproSteps": "Microsoft.VSTS.TCM.ReproSteps"
+      "acceptanceCriteria": "Microsoft.VSTS.Common.AcceptanceCriteria"
     }
   },
   "review": {
@@ -33,7 +32,15 @@
     "root": "<absolute path that holds the product repo clones>",
     "repositories": [
       {
-        "name": "<repository name>",
+        "name": "<Azure DevOps repository name>",
+        "host": "ado",
+        "type": "backend-service",
+        "defaultBranch": "main"
+      },
+      {
+        "name": "<GitHub repository name>",
+        "host": "github",
+        "github": "<owner>/<repository>",
         "type": "backend-service",
         "defaultBranch": "main"
       }

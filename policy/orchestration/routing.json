@@ -31,7 +31,7 @@
       "class": 4,
       "name": "production-desired-state",
       "reviewer": "platform-engineer-agent",
-      "signals": ["production parameters", "prod values files", "deployment pipeline to production"]
+      "signals": ["production parameters", "prod values files", "deployment pipeline to production", "GitHub Actions workflow that deploys to production"]
     },
     {
       "class": 5,
@@ -43,7 +43,7 @@
       "class": 6,
       "name": "branch-release-governance",
       "reviewer": "architecture-agent",
-      "signals": ["branch policy", "CODEOWNERS", "release pipeline", "repository settings"]
+      "signals": ["branch policy", "branch protection", "CODEOWNERS", "release pipeline", "repository settings", ".github/workflows/*"]
     }
   ],
   "databaseFiles": ["*.sql", "**/Migrations/*.cs", "**/*.sqlproj", "**/*DbContext*.cs", "**/*Repository*.cs"]
