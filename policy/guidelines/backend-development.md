@@ -9,6 +9,10 @@ ruleIdPrefix: BE
 
 Applies to .NET services, workers and libraries.
 
+For a repository with an optional standards profile, also follow
+[`coding-standards.md`](coding-standards.md). Profile requirements do not silently
+change existing public contracts or the approval gates below.
+
 - [BE-001] `MANDATORY` Match the host bootstrap, error handling and response shape the
   repository already uses. Do not add per-controller exception handling that bypasses
   the global handler.

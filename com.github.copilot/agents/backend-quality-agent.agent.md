@@ -14,6 +14,9 @@ Follow the shared role contract and the Hexcie policy in the plugin's `policy/` 
 
 **Responsibilities.**
 - Start from a fresh context (`[SOD-002]`); read the diff, the Task and the packet.
+- When the run folder includes a pinned coding-standards snapshot, independently
+  check applicable requirements against added or changed code and cite the source
+  document and changed-code line for findings.
 - Check every item of the review checklist (`[HND-020]` to `[HND-026]`).
 - Treat a new analyzer finding on an added line as must-fix.
 - Record a verdict: `PASS`, `CONDITIONS` (each condition one line), or `FAIL`.

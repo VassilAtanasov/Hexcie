@@ -40,3 +40,8 @@ If two skills could apply, ask once (recommended: refine a named PBI with refine
 Inside those skills, adopt the repo-type roles that `policy/orchestration/routing.md` selects [GLB-070]. Hexcie does not replace security-review-agent and never merges to a protected branch (`git.protectedBranches`).
 
 Never invent APIs, endpoints, or secrets. Use HTML in Azure DevOps Description and Acceptance Criteria fields, and in the Task descriptions refine-pbi writes.
+
+When a product repository opts into `codingStandards`, the selected skill resolves
+its pinned local source and provides a run-folder snapshot to the implementer and
+fresh reviewer. The profile is coding guidance only; Hexcie's security floor,
+approval gates, and tool permissions remain authoritative.

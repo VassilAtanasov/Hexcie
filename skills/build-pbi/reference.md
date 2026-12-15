@@ -37,6 +37,7 @@ Updated: <UTC time>   Policy: current @ <hexcie sha>
 Repo: <repo>   Default branch: <defaultBranch>   PBI branch: <PBI_BRANCH> @ <sha>
 Routing (resolved this session, for the report only): primary <role>, lead <role>, classes <list>
 Order: <TaskId>, <TaskId>, …   Excluded: <TaskIds and why>
+Coding standards: <none | repository → source revision, once per configured repository>
 
 | Task | State | Branch | PR | Head | Code | Other reviews | Round | Squash | Stage |
 |---|---|---|---|---|---|---|---|---|---|
@@ -178,14 +179,22 @@ Repository: <ABS_REPO>   Branch: <TASK_BRANCH> (checked out, from origin/<PBI_BR
 Task AB#<TaskId>: <title>   Parent PBI AB#<PBIId>
 Run folder: <RUN_FOLDER>
 Read from it: inputs/task-<TaskId>.txt, inputs/acceptance-criteria.txt (test oracle),
-inputs/fields.txt, conditions.md.
+inputs/fields.txt, conditions.md, and `inputs/coding-standards-<TaskId>.md` when
+that pinned snapshot exists.
 Conditions: every open row that applies to Task <TaskId> or to "all" is in scope.
 Every row under Decisions is settled; do not reopen it.
+If the coding-standards snapshot exists, follow applicable requirements for this
+repository and cite its revision and document paths in the report. Add a valuable
+unit test for each new or materially changed non-trivial function in the
+evidenced test framework. Do not reformat unrelated code, alter an existing
+contract, add or upgrade a framework, or implement a React slice to force
+compliance; report conflicts or unsupported scope.
 
 Implement only this Task's scope. Tests ship in the same change.
 If the change adds or edits .cs files: read ${PLUGIN_ROOT}/skills/build-pbi/sonar-rules.md,
-write against its rules, and run its check before handing back. A rule hit on a new
-line is not done.
+first identify the test framework, analyzer configuration and relevant package
+versions in each changed project, then apply only compatible rules and run its
+check before handing back. A rule hit on a new line is not done.
 Change only this repository. Never log secrets or personal data.
 If the change hits approval class 1 or 4, stop and say so.
 Commit: "AB#<TaskId> <imperative intent>" with body "Parent PBI AB#<PBIId>."
@@ -218,12 +227,20 @@ Diff: git diff origin/<PBI_BRANCH>...<TASK_BRANCH>
 Task AB#<TaskId>: <title>   Parent PBI AB#<PBIId>
 Run folder: <RUN_FOLDER>
 Read from it: inputs/task-<TaskId>.txt, inputs/acceptance-criteria.txt, conditions.md.
+Read `inputs/coding-standards-<TaskId>.md` when present. Independently check
+applicable requirements against changed lines and cite the source document and
+diff line for each finding. A new or materially changed non-trivial function
+without a unit test in the evidenced framework is a must-fix. Surface conflicts;
+do not change existing API contracts or framework versions to force compliance.
 
 Hunt: correctness, Task scope gaps, missing or hollow tests, contract breaks,
-secrets or personal data, change-class signals. Ignore formatter noise.
-If the diff adds or edits .cs files: check every rule in
-${PLUGIN_ROOT}/skills/build-pbi/sonar-rules.md on the added lines of the whole diff. Each hit
-is a must-fix with file:line and the rule id.
+secrets or personal data, change-class signals. Ignore formatter noise only when
+the pinned standard preserves existing file style; otherwise check the standard
+on added or changed code without reformatting unrelated lines.
+If the diff adds or edits .cs files: check applicable rules in
+${PLUGIN_ROOT}/skills/build-pbi/sonar-rules.md on the added lines of the whole
+diff. Apply NUnit-only rules only to NUnit projects with compatible versions.
+Each actionable hit is a must-fix with file:line and the rule id.
 Read every added loop for S3267, and the added lines for S3776, S3218, S3398, S3358,
 S3871, S2219, S2583, S6605 and S6603 (Sonar-only; no local build shows them).
 For S2583, look for a local assigned only inside a lambda and then tested or compared.
@@ -283,6 +300,10 @@ ${PLUGIN_ROOT}/policy/guidelines/data-persistence-and-migrations.md.
 Repository: <ABS_REPO>
 Diff: git diff origin/<PBI_BRANCH>...<TASK_BRANCH>
 DB files: <list>
+Coding standards: `inputs/coding-standards-<TaskId>.md` when present. Apply its
+relevant EF entity conventions to changed EF entity classes only, citing the
+standard and changed line. Do not alter the schema mechanism or existing contract
+to force conformance.
 Read in full: each new or changed table script, the parent tables its FKs reference,
 the EF configuration, migrations and Dapper SQL for those tables, the repo's schema tests.
 Read <RUN_FOLDER>/conditions.md and check the open rows that apply to Task <TaskId> or to "all".
