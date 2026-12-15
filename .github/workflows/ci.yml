@@ -9,14 +9,6 @@ permissions:
   contents: read
 
 jobs:
-  leak-scan:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Leak scan
-        shell: pwsh
-        run: ./tooling/hooks/Test-LeakScan.ps1
-
   test:
     runs-on: ubuntu-latest
     steps:

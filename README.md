@@ -7,7 +7,7 @@ It packages:
 - **Persona** (`agents/hexcie.md`): introduces as Hexcie and routes work to the matching skill.
 - **Skills** (`skills/`): `refine-pbi`, `refine-bug`, `build-pbi`, `review-db-pr`.
 - **Policy** (`policy/`): rules (GLB, HND, SOD, ADO, BE, TST, DAT, SEC, ENV), repo-type guidance, role definitions, approval classes 1–6, routing and ADRs. Start at [policy/AGENTS.md](policy/AGENTS.md).
-- **Tooling** (`tooling/`): PowerShell 7 modules and scripts for Azure DevOps work items, branches and PRs through the az CLI, plus a leak scan. See [tooling/README.md](tooling/README.md).
+- **Tooling** (`tooling/`): PowerShell 7 modules and scripts for Azure DevOps work items, branches and PRs through the az CLI. See [tooling/README.md](tooling/README.md).
 
 ## Install in Claude Code
 
@@ -37,15 +37,12 @@ Prerequisites: PowerShell 7, the Azure CLI with the `azure-devops` extension (`a
 ## Develop
 
 ```powershell
-# Install the pre-commit leak scan once per clone
-./tooling/hooks/Install-PreCommitHook.ps1
-
 # Tests and lint (Pester 5, PSScriptAnalyzer)
 Invoke-Pester ./tooling/tests
 Invoke-ScriptAnalyzer -Path ./tooling -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
 ```
 
-The leak scan blocks commits that contain names on the hashed deny list, GUIDs on that list, card-number-like digit runs or secret patterns. Add a term with `./tooling/hooks/Add-LeakScanTerm.ps1`; only its SHA-256 hash is stored. CI runs the scan, lint and tests on every PR.
+CI runs lint and tests on every PR.
 
 ## Governance
 

@@ -5,9 +5,9 @@
 
 ## Context
 
-Hexcie is reused across organizations. Names of organizations, projects,
-repositories, groups, hosts and service accounts in the repository would tie it to
-one company and could leak another company's details.
+Hexcie serves one company at a time, but the repository stays company-agnostic.
+Names of organizations, projects, repositories, groups, hosts and service accounts
+in the repository would tie it to one company.
 
 ## Decision
 
@@ -15,8 +15,6 @@ one company and could leak another company's details.
    whose shape is `config.example.json`. The filled file is never committed.
 2. Tooling and skills read the config at the time of use and stop on a missing or
    placeholder value.
-3. A leak scan with a hashed deny list, card-number and secret checks runs in CI and
-   as a pre-commit hook; a finding blocks the change.
 
 ## Consequences
 

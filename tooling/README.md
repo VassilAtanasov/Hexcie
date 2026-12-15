@@ -14,7 +14,6 @@ extension, a signed-in `az login` session, and a filled Hexcie config
 | --- | --- |
 | `shared/` | Modules: `Logging`, `Validation`, `Git`, `HexcieConfig`, `Ado`. Never run directly. |
 | `ado/` | Entry scripts for work items, branches, pull requests and PR threads. Each supports `-DryRun` where it writes. |
-| `hooks/` | The leak scan, its deny list (hashed) and the pre-commit hook installer. |
 | `tests/` | Pester 5 tests. |
 
 ## ado scripts
@@ -59,14 +58,6 @@ damaged read can never become a permanent write.
 
 Never call `az` directly from a script. A new write path calls
 `Assert-AdoWritableText` itself and gets a test for it.
-
-## Leak scan
-
-```powershell
-./tooling/hooks/Test-LeakScan.ps1              # every tracked file
-./tooling/hooks/Install-PreCommitHook.ps1      # run it on staged files at each commit
-'newword' | ./tooling/hooks/Add-LeakScanTerm.ps1
-```
 
 ## Tests and lint
 

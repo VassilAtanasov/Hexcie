@@ -9,5 +9,3 @@
 - `Assert-EnvVar` checks a variable is set without printing it.
 - If a secret is exposed, stop, tell the user which secret and where, and do not try
   to clean history yourself; rotation is the owner's call.
-- The leak scan (`tooling/hooks/Test-LeakScan.ps1`) refuses secret shapes and card
-  numbers at commit time and in CI.
