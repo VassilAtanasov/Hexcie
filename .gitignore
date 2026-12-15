@@ -1,0 +1,5 @@
+# Local run state and personal config never enter the repo
+.hexcie/
+config.json
+*.log
+TestResults/

@@ -1,3 +1,53 @@
 # Hexcie
 
-A .NET coding agent plugin for Azure DevOps teams.
+Hexcie is an agent plugin for GitHub Copilot in VS Code: a .NET coding agent for teams that plan work on Azure DevOps boards, keep code in Azure DevOps or GitHub repositories (with Azure Pipelines or GitHub Actions), and run on Azure. It refines PBIs, builds a PBI through small reviewed PRs, and reviews database changes, under a written policy of approval gates and independent review. It is company-agnostic: everything about the company it serves lives in a local config file.
+
+It packages (Agent Plugins 1.0 layout, manifest in [`plugin.json`](plugin.json)):
+
+- **Hexcie agent** (`com.github.copilot/agents/hexcie.agent.md`): pick **Hexcie** in the Copilot Chat agent dropdown. It routes work to the matching skill.
+- **Role agents** (`com.github.copilot/agents/*-agent.agent.md`): architecture, backend implementer, backend reviewer, security, data and platform roles. They are hidden from the dropdown; Hexcie runs them as subagents.
+- **Skills** (`skills/`): `refine-pbi`, `build-pbi`, `review-db-pr`. Run one with `/refine-pbi 1234` and so on.
+- **Policy** (`policy/`): rules (GLB, HND, SOD, ADO, BE, TST, DAT, SEC, ENV), repo-type guidance, approval classes 1–6, routing and ADRs. Start at [policy/AGENTS.md](policy/AGENTS.md).
+- **Tooling** (`tooling/`): PowerShell 7 modules and scripts for Azure DevOps work items and PRs (az CLI) and for GitHub PRs, review threads and Actions checks (gh CLI). See [tooling/README.md](tooling/README.md).
+
+## Install in VS Code
+
+Needs VS Code with GitHub Copilot and agent plugins enabled. The repo is private, so VS Code must be signed in to a GitHub account that can read it.
+
+This repo is also its own marketplace (`.claude-plugin/marketplace.json`, a format VS Code reads). Run these in Copilot Chat:
+
+```text
+/plugin marketplace add VassilAtanasov/Hexcie
+/plugin install hexcie@hexcie
+```
+
+Instead of `/plugin marketplace add`, you can list the marketplace in your user `settings.json` with `"chat.plugins.marketplaces": ["VassilAtanasov/Hexcie"]`. You can also install straight from the repository with `/plugin install VassilAtanasov/Hexcie`.
+
+## Configure
+
+Hexcie keeps every company value out of the repo ([ADR-0006](policy/adr/ADR-0006-company-values-in-config.md)). Copy the example and fill in the placeholders:
+
+```powershell
+New-Item -ItemType Directory -Force ~/.hexcie | Out-Null
+Copy-Item ./config.example.json ~/.hexcie/config.json
+```
+
+Set `HEXCIE_CONFIG` to use another path. A value left as `<placeholder>` makes the tooling stop with the key's name.
+
+Each repository in `workspace.repositories` names its `host`: `ado`, or `github` with `github: <owner>/<name>`. For a GitHub repository, connect it to Azure Boards (the Azure Boards app) so `AB#<id>` mentions link PRs to work items.
+
+Prerequisites: PowerShell 7, the Azure CLI with the `azure-devops` extension (`az login`), git, and the GitHub CLI (`gh auth login`) when any repository is on GitHub.
+
+## Develop
+
+```powershell
+# Tests and lint (Pester 5, PSScriptAnalyzer)
+Invoke-Pester ./tooling/tests
+Invoke-ScriptAnalyzer -Path ./tooling -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
+```
+
+CI runs lint and tests on every PR.
+
+## Governance
+
+Hexcie proposes; people decide. Every task PR gets an independent review, merges only on a human's say-so, and needs a test plan first. Hexcie never merges to a protected branch. See [policy/security/APPROVAL_GATES.md](policy/security/APPROVAL_GATES.md).
