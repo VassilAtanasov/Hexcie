@@ -1,0 +1,8 @@
+# LF everywhere. pwsh 7 reads LF and UTF-8 without a BOM on every platform,
+# and LF keeps the '#!/usr/bin/env pwsh' shebang of entry scripts working on Linux.
+*           text=auto eol=lf
+*.ps1       text eol=lf
+*.psm1      text eol=lf
+*.psd1      text eol=lf
+*.png       binary
+*.zip       binary

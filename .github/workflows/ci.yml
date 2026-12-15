@@ -1,0 +1,37 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  leak-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Leak scan
+        shell: pwsh
+        run: ./tooling/hooks/Test-LeakScan.ps1
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lint
+        shell: pwsh
+        run: |
+          $d = Invoke-ScriptAnalyzer -Path ./tooling -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
+          $d | Format-Table -AutoSize
+          if ($d | Where-Object Severity -in 'Error','Warning') { exit 1 }
+      - name: Pester
+        shell: pwsh
+        run: |
+          $c = New-PesterConfiguration
+          $c.Run.Path = './tooling/tests'
+          $c.Run.Exit = $true
+          $c.Output.Verbosity = 'Detailed'
+          Invoke-Pester -Configuration $c

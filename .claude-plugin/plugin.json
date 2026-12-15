@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "hexcie",
+  "displayName": "Hexcie",
+  "version": "0.1.0",
+  "description": "Hexcie orchestrates .NET coding agents on Azure DevOps work items: refine a PBI into Tasks, build it through reviewed task PRs, file bugs, and review database changes. Every write needs a human yes.",
+  "author": {
+    "name": "Vassil Atanasov",
+    "url": "https://github.com/VassilAtanasov"
+  },
+  "homepage": "https://github.com/VassilAtanasov/Hexcie",
+  "repository": "https://github.com/VassilAtanasov/Hexcie",
+  "keywords": ["hexcie", "dotnet", "azure-devops", "refine-pbi", "build-pbi", "refine-bug", "review-db-pr"]
+}

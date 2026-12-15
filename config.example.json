@@ -1,0 +1,42 @@
+{
+  "$comment": "Copy to ~/.hexcie/config.json (or set HEXCIE_CONFIG to its path) and fill in. Never commit the filled copy.",
+  "ado": {
+    "orgUrl": "https://dev.azure.com/<organization>",
+    "project": "<project>",
+    "areaPath": "<project>\\<team area>",
+    "processWorkItemTypes": {
+      "backlogItem": "Product Backlog Item",
+      "task": "Task",
+      "bug": "Bug"
+    },
+    "states": {
+      "taskInProgress": "In Progress",
+      "taskDone": "Done",
+      "backlogItemCommitted": "Committed",
+      "backlogItemDone": "Done"
+    },
+    "fields": {
+      "acceptanceCriteria": "Microsoft.VSTS.Common.AcceptanceCriteria",
+      "reproSteps": "Microsoft.VSTS.TCM.ReproSteps"
+    }
+  },
+  "review": {
+    "requiredReviewerGroups": ["<project>\\<reviewer group>"],
+    "dbReviewerGroup": "<project>\\<DB reviewer group>",
+    "analyzerBots": ["<sonar service account>"]
+  },
+  "git": {
+    "protectedBranches": ["main", "master", "develop", "development", "release/*", "releases/*"],
+    "branchPrefixes": ["feature/", "bugfix/", "hotfix/"]
+  },
+  "workspace": {
+    "root": "<absolute path that holds the product repo clones>",
+    "repositories": [
+      {
+        "name": "<repository name>",
+        "type": "backend-service",
+        "defaultBranch": "main"
+      }
+    ]
+  }
+}
