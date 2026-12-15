@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "1",
+  "repoTypes": [
+    { "type": "backend-service", "primary": "backend-software-agent", "reviewer": "backend-quality-agent" },
+    { "type": "worker-service", "primary": "backend-software-agent", "reviewer": "backend-quality-agent" },
+    { "type": "nuget-package", "primary": "backend-software-agent", "reviewer": "backend-quality-agent" },
+    { "type": "infrastructure", "primary": "platform-engineer-agent", "reviewer": "platform-engineer-agent" },
+    { "type": "documentation", "primary": "architecture-agent", "reviewer": "architecture-agent" },
+    { "type": "unknown", "primary": "architecture-agent", "reviewer": "architecture-agent" }
+  ],
+  "changeClasses": [
+    {
+      "class": 1,
+      "name": "crypto-secrets-auth",
+      "reviewer": "security-review-agent",
+      "signals": ["Authentication", "Authorization", "Authorize", "JwtBearer", "Cryptography", "KeyVault", "DataProtection", "password", "secret", "token"]
+    },
+    {
+      "class": 2,
+      "name": "shared-library-or-contract",
+      "reviewer": "architecture-agent",
+      "signals": ["public API of a nuget-package", "message or event schema", "*.Contracts project"]
+    },
+    {
+      "class": 3,
+      "name": "destructive-or-cross-database-schema",
+      "reviewer": "data-engineer-agent",
+      "signals": ["DROP", "ALTER COLUMN", "RENAME", "migration that removes data", "another service's database"]
+    },
+    {
+      "class": 4,
+      "name": "production-desired-state",
+      "reviewer": "platform-engineer-agent",
+      "signals": ["production parameters", "prod values files", "deployment pipeline to production"]
+    },
+    {
+      "class": 5,
+      "name": "public-api",
+      "reviewer": "architecture-agent",
+      "signals": ["external OpenAPI contract", "route or status code change on a public endpoint"]
+    },
+    {
+      "class": 6,
+      "name": "branch-release-governance",
+      "reviewer": "architecture-agent",
+      "signals": ["branch policy", "CODEOWNERS", "release pipeline", "repository settings"]
+    }
+  ],
+  "databaseFiles": ["*.sql", "**/Migrations/*.cs", "**/*.sqlproj", "**/*DbContext*.cs", "**/*Repository*.cs"]
+}
