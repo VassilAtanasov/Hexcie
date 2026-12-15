@@ -1,13 +1,15 @@
 # Agent roles
 
+Each role is a Copilot custom agent in [`com.github.copilot/agents/`](../../com.github.copilot/agents), hidden from the agent picker. Hexcie skills run them as subagents.
+
 | Role | Scope |
 | --- | --- |
-| [`architecture-agent`](architecture-agent.md) | Boundaries, contracts, ADRs, cross-context design, classifying `unknown` repositories |
-| [`backend-software-agent`](backend-software-agent.md) | .NET services, workers and libraries: implementation |
-| [`backend-quality-agent`](backend-quality-agent.md) | .NET tests and code review |
-| [`security-review-agent`](security-review-agent.md) | Crypto, secrets, authentication, authorisation |
-| [`data-engineer-agent`](data-engineer-agent.md) | Schema, migrations, query performance, database review |
-| [`platform-engineer-agent`](platform-engineer-agent.md) | Infrastructure as code, pipelines, Kubernetes |
+| [`architecture-agent`](../../com.github.copilot/agents/architecture-agent.agent.md) | Boundaries, contracts, ADRs, cross-context design, classifying `unknown` repositories |
+| [`backend-software-agent`](../../com.github.copilot/agents/backend-software-agent.agent.md) | .NET services, workers and libraries: implementation |
+| [`backend-quality-agent`](../../com.github.copilot/agents/backend-quality-agent.agent.md) | .NET tests and code review |
+| [`security-review-agent`](../../com.github.copilot/agents/security-review-agent.agent.md) | Crypto, secrets, authentication, authorisation |
+| [`data-engineer-agent`](../../com.github.copilot/agents/data-engineer-agent.agent.md) | Schema, migrations, query performance, database review |
+| [`platform-engineer-agent`](../../com.github.copilot/agents/platform-engineer-agent.agent.md) | Infrastructure as code, pipelines, Kubernetes |
 
 ## Shared contract
 

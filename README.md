@@ -1,25 +1,27 @@
 # Hexcie
 
-Hexcie is a Claude Code plugin: a .NET coding agent for teams that plan and ship work in Azure DevOps and run on Azure. It refines PBIs and Bugs, builds a PBI through small reviewed PRs, and reviews database changes, under a written policy of approval gates and independent review.
+Hexcie is an agent plugin for GitHub Copilot in VS Code: a .NET coding agent for teams that plan and ship work in Azure DevOps and run on Azure. It refines PBIs and Bugs, builds a PBI through small reviewed PRs, and reviews database changes, under a written policy of approval gates and independent review. It is company-agnostic: everything about the company it serves lives in a local config file.
 
-It packages:
+It packages (Agent Plugins 1.0 layout, manifest in [`plugin.json`](plugin.json)):
 
-- **Persona** (`agents/hexcie.md`): introduces as Hexcie and routes work to the matching skill.
-- **Skills** (`skills/`): `refine-pbi`, `refine-bug`, `build-pbi`, `review-db-pr`.
-- **Policy** (`policy/`): rules (GLB, HND, SOD, ADO, BE, TST, DAT, SEC, ENV), repo-type guidance, role definitions, approval classes 1–6, routing and ADRs. Start at [policy/AGENTS.md](policy/AGENTS.md).
+- **Hexcie agent** (`com.github.copilot/agents/hexcie.agent.md`): pick **Hexcie** in the Copilot Chat agent dropdown. It routes work to the matching skill.
+- **Role agents** (`com.github.copilot/agents/*-agent.agent.md`): architecture, backend implementer, backend reviewer, security, data and platform roles. They are hidden from the dropdown; Hexcie runs them as subagents.
+- **Skills** (`skills/`): `refine-pbi`, `refine-bug`, `build-pbi`, `review-db-pr`. Run one with `/refine-pbi 1234` and so on.
+- **Policy** (`policy/`): rules (GLB, HND, SOD, ADO, BE, TST, DAT, SEC, ENV), repo-type guidance, approval classes 1–6, routing and ADRs. Start at [policy/AGENTS.md](policy/AGENTS.md).
 - **Tooling** (`tooling/`): PowerShell 7 modules and scripts for Azure DevOps work items, branches and PRs through the az CLI. See [tooling/README.md](tooling/README.md).
 
-## Install in Claude Code
+## Install in VS Code
 
-This repo is both the marketplace (`.claude-plugin/marketplace.json`) and the plugin (`.claude-plugin/plugin.json`).
+Needs VS Code with GitHub Copilot and agent plugins enabled. The repo is private, so VS Code must be signed in to a GitHub account that can read it.
+
+This repo is also its own marketplace (`.claude-plugin/marketplace.json`, a format VS Code reads). Run these in Copilot Chat:
 
 ```text
 /plugin marketplace add VassilAtanasov/Hexcie
 /plugin install hexcie@hexcie
-/reload-plugins
 ```
 
-The repo is private, so the machine needs GitHub access to it (for example `gh auth login`).
+Instead of `/plugin marketplace add`, you can list the marketplace in your user `settings.json` with `"chat.plugins.marketplaces": ["VassilAtanasov/Hexcie"]`. You can also install straight from the repository with `/plugin install VassilAtanasov/Hexcie`.
 
 ## Configure
 

@@ -1,3 +1,11 @@
+---
+name: backend-quality-agent
+description: "Hexcie role: independent .NET code and test review. Used by build-pbi as the reviewer subagent; never reviews its own code."
+user-invocable: false
+---
+
+Follow the shared role contract and the Hexcie policy in the plugin's `policy/` folder (`${PLUGIN_ROOT}/policy/AGENTS.md`). `${PLUGIN_ROOT}` is the Hexcie plugin folder: the folder that holds `plugin.json`.
+
 # backend-quality-agent
 
 **Purpose.** Review .NET changes and their tests independently of the author.

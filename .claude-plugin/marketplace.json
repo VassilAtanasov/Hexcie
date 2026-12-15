@@ -1,7 +1,6 @@
 {
-  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
   "name": "hexcie",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Hexcie orchestrates .NET coding agents on Azure DevOps work items.",
   "owner": {
     "name": "Vassil Atanasov",
@@ -12,11 +11,19 @@
       "name": "hexcie",
       "source": "./",
       "description": "Hexcie orchestrates .NET coding agents on Azure DevOps work items: refine-pbi, build-pbi, refine-bug, review-db-pr.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "development",
       "homepage": "https://github.com/VassilAtanasov/Hexcie",
       "repository": "https://github.com/VassilAtanasov/Hexcie",
-      "keywords": ["hexcie", "dotnet", "azure-devops", "refine-pbi", "build-pbi", "refine-bug", "review-db-pr"]
+      "keywords": [
+        "hexcie",
+        "dotnet",
+        "azure-devops",
+        "refine-pbi",
+        "build-pbi",
+        "refine-bug",
+        "review-db-pr"
+      ]
     }
   ]
 }

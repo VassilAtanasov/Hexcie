@@ -28,7 +28,7 @@ If parent is absent from the payload, parent is `unknown`. Stop and ask which Fe
 
 Read-only. Older runs of this skill posted a Discussion comment; it is evidence of decisions already taken.
 
-Re-read `${CLAUDE_PLUGIN_ROOT}/tooling/README.md` first. If it still has no list script, list Discussion comments with the `wit/comments` resource:
+Re-read `${PLUGIN_ROOT}/tooling/README.md` first. If it still has no list script, list Discussion comments with the `wit/comments` resource:
 
 ```powershell
 az devops invoke --area wit --resource comments --route-parameters project=<ado.project> workItemId=<id> --http-method GET --api-version 7.1-preview --org <ado.orgUrl> --output json
@@ -46,7 +46,7 @@ Task descriptions are HTML, passed to `New-Task.ps1 -Description`. Escape `&`, `
 $desc = @'
 <p><b>Goal:</b> …</p>
 '@
-& "${env:CLAUDE_PLUGIN_ROOT}/tooling/ado/New-Task.ps1" -Title '<imperative intent>' -ParentId <PBIId> `
+& "$env:PLUGIN_ROOT/tooling/ado/New-Task.ps1" -Title '<imperative intent>' -ParentId <PBIId> `
     -AreaPath '<PBI area path>' -IterationPath '<PBI iteration path>' -Description $desc
 ```
 

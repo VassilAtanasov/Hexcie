@@ -1,6 +1,6 @@
 # Review DB PR — reference
 
-Rule ids here are local to this skill. `DAT-*` are Hexcie policy rules (`${CLAUDE_PLUGIN_ROOT}/policy/guidelines/data-persistence-and-migrations.md`), cited, not restated as authority. `SCH-*` are schema conventions widely used on SQL Server; where the repository already follows a different, consistent convention, the repository wins (`[GLB-052]`) and the finding becomes a note.
+Rule ids here are local to this skill. `DAT-*` are Hexcie policy rules (`${PLUGIN_ROOT}/policy/guidelines/data-persistence-and-migrations.md`), cited, not restated as authority. `SCH-*` are schema conventions widely used on SQL Server; where the repository already follows a different, consistent convention, the repository wins (`[GLB-052]`) and the finding becomes a note.
 
 Borrowed ideas: `hmohamed01/SQL-Expert` (`sql-expert/SKILL.md`: SARGable predicates, implicit conversion, dynamic SQL, transactions) and `dotnet/skills` `optimizing-ef-core-queries` (MIT: evidence gating, EF anti-patterns).
 

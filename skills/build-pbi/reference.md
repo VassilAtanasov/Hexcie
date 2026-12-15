@@ -2,13 +2,13 @@
 
 ## Paths
 
-`${CLAUDE_PLUGIN_ROOT}` is the installed Hexcie plugin (in PowerShell, `$env:CLAUDE_PLUGIN_ROOT`).
+`${PLUGIN_ROOT}` is the installed Hexcie plugin: the folder that holds `plugin.json`, two levels above this file. In PowerShell set `$env:PLUGIN_ROOT` to it before running a script.
 
-- Policy: `${CLAUDE_PLUGIN_ROOT}/policy/`
-- Routing: `${CLAUDE_PLUGIN_ROOT}/policy/orchestration/routing.json` (readable view `routing.md`)
+- Policy: `${PLUGIN_ROOT}/policy/`
+- Routing: `${PLUGIN_ROOT}/policy/orchestration/routing.json` (readable view `routing.md`)
 - Repositories, default branches, state names, reviewer groups, analyzer bots: the Hexcie config (`~/.hexcie/config.json` or `HEXCIE_CONFIG`)
-- Scripts: `${CLAUDE_PLUGIN_ROOT}/tooling/ado/` (confirm names in `${CLAUDE_PLUGIN_ROOT}/tooling/README.md`)
-- Skills: `${CLAUDE_PLUGIN_ROOT}/skills/`; the DB checklist is `${CLAUDE_PLUGIN_ROOT}/skills/review-db-pr/reference.md`; the Sonar rules are `${CLAUDE_PLUGIN_ROOT}/skills/build-pbi/sonar-rules.md` ([sonar-rules.md](sonar-rules.md))
+- Scripts: `${PLUGIN_ROOT}/tooling/ado/` (confirm names in `${PLUGIN_ROOT}/tooling/README.md`)
+- Skills: `${PLUGIN_ROOT}/skills/`; the DB checklist is `${PLUGIN_ROOT}/skills/review-db-pr/reference.md`; the Sonar rules are `${PLUGIN_ROOT}/skills/build-pbi/sonar-rules.md` ([sonar-rules.md](sonar-rules.md))
 - Workspace root: `workspace.root` in the config; the run folder sits under it, outside every clone.
 
 ## Run folder
@@ -137,14 +137,14 @@ NOT-EXERCISED: <one line each, or none>
 ## Policy check
 
 ```powershell
-git -C $env:CLAUDE_PLUGIN_ROOT fetch origin main --quiet
-git -C $env:CLAUDE_PLUGIN_ROOT rev-list --count HEAD..origin/main   # 0 = current
+git -C $env:PLUGIN_ROOT fetch origin main --quiet
+git -C $env:PLUGIN_ROOT rev-list --count HEAD..origin/main   # 0 = current
 ```
 
 | Result | Action |
 |---|---|
 | `0` | Proceed. |
-| more than `0` | Say how many commits behind, and ask before the next outward action; suggest `git pull` (or `/plugin update`). |
+| more than `0` | Say how many commits behind, and ask before the next outward action; suggest updating the plugin (`git pull` in a clone, or `/plugin update hexcie`). |
 | fetch fails | Say so, and proceed only when the user directs that one action. |
 
 When the plugin is installed from a marketplace and is not a git checkout, skip the check and say so once.
@@ -158,19 +158,19 @@ Read `routing.md` and `routing.json` once per repo slice:
 | 1 | The repo's `type` from the config (`workspace.repositories`). |
 | 2 | The matching `repoTypes[]` row: `primary`, `reviewer`. `unknown` or unlisted type: triage by `architecture-agent`; do not implement. |
 | 3 | Match the Task's change against each `changeClasses[].signals`; add each class's reviewer and name its human gate. |
-| 4 | The type's `reviewer` always reviews, in a fresh session. |
+| 4 | The type's `reviewer` always reviews, as a fresh subagent. |
 | 5 | A multi-repo Task is one slice and one PR per repo. |
 | 6 | Announce: "Adopting `<primary>` for `<repo>` (`<type>`, routing step 2, [GLB-070])." |
 
 Separation of duty (`[SOD-001]` author ≠ reviewer; `[SOD-002]` authoring session ≠ reviewing session) applies to every verdict.
 
-Subagent type: `<role>` when `.claude/agents/<role>.md` exists; else `general-purpose` with "Operate as `<role>`. Read ${CLAUDE_PLUGIN_ROOT}/policy/agents/<role>.md` first."
+Subagent: the custom agent `<role>` (the workspace's `.github/agents/<role>.agent.md` when it exists, else the one in `${PLUGIN_ROOT}/com.github.copilot/agents/`). Each subagent starts with a fresh context and gets only the prompt below.
 
 ## Implementer prompt
 
 ```text
-Operate as <PRIMARY>. Read ${CLAUDE_PLUGIN_ROOT}/policy/agents/<primary>.md and
-${CLAUDE_PLUGIN_ROOT}/policy/orchestration/procedures/create-change-pr.md.
+You are <PRIMARY>. Read
+${PLUGIN_ROOT}/policy/orchestration/procedures/create-change-pr.md.
 Follow the procedure except: the branch already exists and the PR target is
 <PBI_BRANCH>, not the default branch. Do not open the PR; the orchestrator does.
 
@@ -183,7 +183,7 @@ Conditions: every open row that applies to Task <TaskId> or to "all" is in scope
 Every row under Decisions is settled; do not reopen it.
 
 Implement only this Task's scope. Tests ship in the same change.
-If the change adds or edits .cs files: read ${CLAUDE_PLUGIN_ROOT}/skills/build-pbi/sonar-rules.md,
+If the change adds or edits .cs files: read ${PLUGIN_ROOT}/skills/build-pbi/sonar-rules.md,
 write against its rules, and run its check before handing back. A rule hit on a new
 line is not done.
 Change only this repository. Never log secrets or personal data.
@@ -208,9 +208,8 @@ Round <n>. Fix the must-fix items in: <report paths>. New commit
 ## Code-review prompt
 
 ```text
-You did not write this code. Operate as <LEAD_REVIEWER>.
-Read ${CLAUDE_PLUGIN_ROOT}/policy/agents/<lead-reviewer>.md and
-${CLAUDE_PLUGIN_ROOT}/policy/guidelines/agent-handoffs-and-review.md (review checklist).
+You did not write this code. You are <LEAD_REVIEWER>.
+Read ${PLUGIN_ROOT}/policy/guidelines/agent-handoffs-and-review.md (review checklist).
 
 Repository: <ABS_REPO>
 PR: !<id>  Source: <TASK_BRANCH>  Target: <PBI_BRANCH>
@@ -223,7 +222,7 @@ Read from it: inputs/task-<TaskId>.txt, inputs/acceptance-criteria.txt, conditio
 Hunt: correctness, Task scope gaps, missing or hollow tests, contract breaks,
 secrets or personal data, change-class signals. Ignore formatter noise.
 If the diff adds or edits .cs files: check every rule in
-${CLAUDE_PLUGIN_ROOT}/skills/build-pbi/sonar-rules.md on the added lines of the whole diff. Each hit
+${PLUGIN_ROOT}/skills/build-pbi/sonar-rules.md on the added lines of the whole diff. Each hit
 is a must-fix with file:line and the rule id.
 Read every added loop for S3267, and the added lines for S3776, S3218, S3398, S3358,
 S3871, S2219, S2583, S6605 and S6603 (Sonar-only; no local build shows them).
@@ -258,8 +257,7 @@ new commits touch.
 ## Security-review prompt
 
 ```text
-You did not write this code. Operate as security-review-agent.
-Read ${CLAUDE_PLUGIN_ROOT}/policy/agents/security-review-agent.md.
+You did not write this code. You are security-review-agent.
 
 Repository: <ABS_REPO>
 Diff: git diff origin/<PBI_BRANCH>...<TASK_BRANCH>
@@ -277,10 +275,10 @@ Verdict is PASS, FAIL or STOP-CLASS-1, with mitigations and evidence in the repo
 ## DB-review prompt
 
 ```text
-You did not write this code. Operate as <LEAD_REVIEWER>, reviewing the database part only.
-Read ${CLAUDE_PLUGIN_ROOT}/skills/review-db-pr/reference.md (rules A–F, severity, evidence gating in
-${CLAUDE_PLUGIN_ROOT}/skills/review-db-pr/SKILL.md "Hard rules") and
-${CLAUDE_PLUGIN_ROOT}/policy/guidelines/data-persistence-and-migrations.md.
+You did not write this code. You are <LEAD_REVIEWER>, reviewing the database part only.
+Read ${PLUGIN_ROOT}/skills/review-db-pr/reference.md (rules A–F, severity, evidence gating in
+${PLUGIN_ROOT}/skills/review-db-pr/SKILL.md "Hard rules") and
+${PLUGIN_ROOT}/policy/guidelines/data-persistence-and-migrations.md.
 
 Repository: <ABS_REPO>
 Diff: git diff origin/<PBI_BRANCH>...<TASK_BRANCH>
@@ -299,7 +297,7 @@ change without a named data owner). Every must-fix has file:line and a rule id.
 ## QA prompt
 
 ```text
-You did not write this code. Operate as <LEAD_REVIEWER> in QA mode: an
+You did not write this code. You are <LEAD_REVIEWER> in QA mode: an
 independent verifier. Do not review source for style; exercise the running app.
 
 PBI AB#<PBIId> acceptance criteria: <RUN_FOLDER>/inputs/acceptance-criteria.txt
@@ -328,7 +326,7 @@ If the app cannot start, that is `NOT VERIFIED` and counts as a QA loop.
 Read them with the read-only script; it never posts, replies or changes a status.
 
 ```powershell
-& "$env:CLAUDE_PLUGIN_ROOT/tooling/ado/Get-PullRequestThreads.ps1" -Repo <repo> -PullRequestId <id> `
+& "$env:PLUGIN_ROOT/tooling/ado/Get-PullRequestThreads.ps1" -Repo <repo> -PullRequestId <id> `
     [-AuthorLike '<analyzer bot>*'] [-ContentLike 'review_record:*'] -OutFile <run folder>/inputs/<name>.json
 ```
 
@@ -392,7 +390,7 @@ Proceed only on an explicit yes that refers to this PR.
 ## Target guard
 
 ```powershell
-& "$env:CLAUDE_PLUGIN_ROOT/tooling/ado/Get-PullRequest.ps1" -Id <id>
+& "$env:PLUGIN_ROOT/tooling/ado/Get-PullRequest.ps1" -Id <id>
 # Read "Target:" (refs/heads/<name>) and the GLB-023 gate verdict.
 ```
 

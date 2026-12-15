@@ -1,8 +1,7 @@
 {
-  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "hexcie",
-  "displayName": "Hexcie",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Hexcie orchestrates .NET coding agents on Azure DevOps work items: refine a PBI into Tasks, build it through reviewed task PRs, file bugs, and review database changes. Every write needs a human yes.",
   "author": {
     "name": "Vassil Atanasov",

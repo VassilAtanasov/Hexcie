@@ -10,6 +10,8 @@ description: >-
   re-triage (for example Bug 1234).
 ---
 
+> `${PLUGIN_ROOT}` below is the Hexcie plugin folder: the folder that holds `plugin.json`, two levels above this file. In PowerShell, set `$env:PLUGIN_ROOT` to it before running a Hexcie script.
+
 # Refine Bug
 
 QA refinement for a **Bug** on the Azure DevOps board: gather evidence from session context and source, ask the engineer running this session pickable questions, then **create or update** the ADO work item with a full HTML Description an implementer can execute without re-triaging.
@@ -31,7 +33,7 @@ State the role before proceeding: **QA triage / ADO authoring** (investigation +
 - **Stop before any ADO write.** Ask pickable questions; **recommended option first**. After answers, rewrite the bug pack from those choices.
 - **Description is HTML** in ADO — not Markdown. On **Bug**, the Details form does **not** show `System.Description`. Put the full pack in **`Microsoft.VSTS.TCM.ReproSteps`** (UI: Repro Steps). Also fill **`Microsoft.VSTS.TCM.SystemInfo`** (environment) and **`Microsoft.VSTS.Common.AcceptanceCriteria`** (verification checkboxes). Still set `System.Description` if create tooling requires it, but never treat that as visible. Comments may be plain text or simple HTML.
 - Never log, echo, persist, or attach secrets, tokens, or personal data `[GLB-040]`. Redact from logs and screenshots in write-ups.
-- Resolve current `ado/*` script names from `${CLAUDE_PLUGIN_ROOT}/tooling/README.md` at time of use and write only through them (`[ADO-006]`). A read-only Azure DevOps MCP server may be used for reads.
+- Resolve current `ado/*` script names from `${PLUGIN_ROOT}/tooling/README.md` at time of use and write only through them (`[ADO-006]`). A read-only Azure DevOps MCP server may be used for reads.
 - Link every new Bug to a **parent PBI** (`-ParentId`). Do not create orphan Bugs. If the parent PBI is unclear, stop at Gate A and ask.
 - Do not set Bug `Done` or move to `In Progress` unless the user directs that separately.
 - After discovering a work item is another team's `AreaPath`, do not keep writing it unless the user named that ID (`ADO-012`).
@@ -145,7 +147,7 @@ Ask:
 **New Bug** — `New-Task.ps1`. Pass the HTML pack as `-Description` **and** the same HTML (or the Summary+repro+analysis pack) via `-Fields` `'Microsoft.VSTS.TCM.ReproSteps'` so it appears on the Bug Details form. Also set SystemInfo and AcceptanceCriteria:
 
 ```powershell
-& "${env:CLAUDE_PLUGIN_ROOT}/tooling/ado/New-Task.ps1" `
+& "$env:PLUGIN_ROOT/tooling/ado/New-Task.ps1" `
   -Type Bug `
   -Title "<title>" `
   -ParentId <pbiId> `
@@ -167,7 +169,7 @@ If create fails on a field value, the error lists the allowed values; pick from 
 **Existing Bug** — update the **visible** Bug fields (Repro Steps on the standard Bug form, not Description) with `Update-AdoWorkItem`, which sends one JSON patch through `az rest`, so multi-line HTML and any Unicode arrive intact:
 
 ```powershell
-Import-Module (Join-Path $env:CLAUDE_PLUGIN_ROOT 'tooling/shared/Ado.psm1') -Force
+Import-Module (Join-Path $env:PLUGIN_ROOT 'tooling/shared/Ado.psm1') -Force
 $current = Invoke-AzCli @('boards', 'work-item', 'show', '--id', '<bugId>', '--org', (Get-AdoDefaultOrganization), '--output', 'json') | ConvertFrom-Json
 Update-AdoWorkItem -Id <bugId> -ExpectedRev $current.rev -Fields @{
   'Microsoft.VSTS.TCM.ReproSteps'            = $htmlPack

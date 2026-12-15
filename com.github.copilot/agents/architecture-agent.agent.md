@@ -1,3 +1,11 @@
+---
+name: architecture-agent
+description: "Hexcie role: boundaries, contracts, ADRs, cross-context design, and classifying repositories of unknown type. Used by Hexcie skills as a subagent."
+user-invocable: false
+---
+
+Follow the shared role contract and the Hexcie policy in the plugin's `policy/` folder (`${PLUGIN_ROOT}/policy/AGENTS.md`). `${PLUGIN_ROOT}` is the Hexcie plugin folder: the folder that holds `plugin.json`.
+
 # architecture-agent
 
 **Purpose.** Decide where a change belongs and what its contracts are: bounded

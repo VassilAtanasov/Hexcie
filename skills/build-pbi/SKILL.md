@@ -11,11 +11,13 @@ description: >-
   PBI ID to implement (for example PBI 1234).
 ---
 
+> `${PLUGIN_ROOT}` below is the Hexcie plugin folder: the folder that holds `plugin.json`, two levels above this file. In PowerShell, set `$env:PLUGIN_ROOT` to it before running a Hexcie script.
+
 # Build PBI
 
 Hexcie orchestrator for one Azure DevOps PBI. **Not** a Hexcie role definition. **Not** `/autopilot`.
 
-Announce before acting (`[GLB-070]`): session is **build-pbi**; each repo slice adopts the primary resolved from `${CLAUDE_PLUGIN_ROOT}/policy/orchestration/routing.json` at run time (never cached here), and reviews run in fresh sessions of the resolved lead reviewer and any change-class reviewers.
+Announce before acting (`[GLB-070]`): session is **build-pbi**; each repo slice adopts the primary resolved from `${PLUGIN_ROOT}/policy/orchestration/routing.json` at run time (never cached here), and reviews run as fresh subagents of the resolved lead reviewer and any change-class reviewers.
 
 The one PR a human reviews is `<PBI branch>` → the repository's `defaultBranch` from the config. This skill **never** completes, auto-completes or pushes to a default, release or environment branch (`[GLB-003]`, `[GLB-024]`).
 
@@ -27,8 +29,8 @@ The user names a PBI (ID or URL) that is refined, has child Tasks, and should be
 
 - **Policy check `[GLB-071]`.** Before the first ADO write and before each merge, confirm the Hexcie checkout is current with its `origin/main` ([reference.md](reference.md#policy-check)). If it is behind, say so and ask before acting on the older policy.
 - **Config.** Organization, project, state names, reviewer groups, analyzer bots, protected branches and repositories come from the Hexcie config at the time of use. A missing or placeholder value stops the build with the key named.
-- **ADO only through the `ado/*` scripts** (`[ADO-005]`–`[ADO-007]`). Resolve names and parameters from `${CLAUDE_PLUGIN_ROOT}/tooling/README.md` at time of use. No `az boards`, `az repos` or REST calls by hand. PR threads are read with `Get-PullRequestThreads.ps1` ([reference.md](reference.md#pr-threads-read)).
-- **Routing at run time** from `${CLAUDE_PLUGIN_ROOT}/policy/orchestration/routing.md` steps 1 to 6 and `routing.json`. No repo-type table in this skill.
+- **ADO only through the `ado/*` scripts** (`[ADO-005]`–`[ADO-007]`). Resolve names and parameters from `${PLUGIN_ROOT}/tooling/README.md` at time of use. No `az boards`, `az repos` or REST calls by hand. PR threads are read with `Get-PullRequestThreads.ps1` ([reference.md](reference.md#pr-threads-read)).
+- **Routing at run time** from `${PLUGIN_ROOT}/policy/orchestration/routing.md` steps 1 to 6 and `routing.json`. No repo-type table in this skill.
 - **One repository per PR** (`[GLB-022]`). A multi-repo PBI gets one PBI branch, one set of task PRs and one final PR per repo.
 - **QA Tasks are not built.** A child Task whose title starts with `QA:` (filed by `refine-pbi`) belongs to a person. Never start, implement, re-state or close it; list it in the ledger as excluded and in the report as remaining human work. The agent QA pass in step 4 does not replace it.
 - **One Task at a time**, in Task ID order unless the user gave an order. The next Task starts only after the previous task PR is merged into the PBI branch.
@@ -46,7 +48,7 @@ The user names a PBI (ID or URL) that is refined, has child Tasks, and should be
 - Tests ship with the behaviour (implement workflow step 6). Never skip tests to go green.
 - **Sonar rules.** When a Task adds or edits C#, the implementer writes against [sonar-rules.md](sonar-rules.md) and runs its pre-push check, and the code reviewer treats each rule hit on an added line as must-fix. The aim is to avoid the analyzer bot (`review.analyzerBots` in the config) findings on the final PR, not to fix them in a follow-up.
 - Never log, echo or persist secrets, tokens or personal data (`[GLB-040]`/`[GLB-041]`).
-- **Stop** the slice on **class 1** (crypto, keys, secrets, auth internals) and **class 4** (production desired state) from `${CLAUDE_PLUGIN_ROOT}/policy/security/APPROVAL_GATES.md`. Report.
+- **Stop** the slice on **class 1** (crypto, keys, secrets, auth internals) and **class 4** (production desired state) from `${PLUGIN_ROOT}/policy/security/APPROVAL_GATES.md`. Report.
 - Do not create or edit PBIs or Tasks (fields). Do not close the Feature or Epic.
 - PowerShell: confirm `$PSVersionTable.PSVersion.Major` is 7 (`[ENV-002]`).
 
@@ -56,7 +58,7 @@ Stop and ask if any fails.
 
 1. PowerShell 7; `az login` valid; `Get-WorkItem.ps1 -Id <PBIId>` succeeds.
 2. The Hexcie config loads and the PBI's repositories are listed in `workspace.repositories`; the policy check passes.
-3. Roles run as general-purpose subagents that first read `${CLAUDE_PLUGIN_ROOT}/policy/agents/<role>.md`. If the workspace has its own `.claude/agents/<role>.md`, prefer it.
+3. Roles run as subagents: each is the custom agent `<role>` shipped in `${PLUGIN_ROOT}/com.github.copilot/agents/`. If the workspace has its own `.github/agents/<role>.agent.md`, prefer it.
 4. PBI bar:
    - Type is Product Backlog Item (or a Bug the user named).
    - State is not `Done`, `Removed` or `Rejected`.
@@ -81,7 +83,7 @@ Load, in order:
 
 ## Routing
 
-Per repo slice, apply `${CLAUDE_PLUGIN_ROOT}/policy/orchestration/routing.md` ([reference.md](reference.md#routing)):
+Per repo slice, apply `${PLUGIN_ROOT}/policy/orchestration/routing.md` ([reference.md](reference.md#routing)):
 
 - Steps 1 and 2: the repo's `type` → `routing.json` `repoTypes` row → `primary` and `reviewer`. `unknown` or unlisted type: triage by `architecture-agent`; do not implement.
 - Steps 3 and 4: match the Task's intended change against `changeClasses` signals; add each class's reviewer and name its human gate.
@@ -104,7 +106,7 @@ build-pbi <PBIId>:
   - [ ] Task branch from current origin/<PBI branch>
   - [ ] Primary implements Task + tests; commit AB#<TaskId>; push
   - [ ] Task PR → PBI branch; link Task + PBI
-  - [ ] Code review (+ security if routed, + DB if DB files) in fresh sessions
+  - [ ] Code review (+ security if routed, + DB if DB files) as fresh subagents
   - [ ] Rework (max 3 loops) until PASS
   - [ ] Ask user to direct this PR's squash merge
   - [ ] Target guard; Complete-PullRequest -HumanDirected -Squash -DeleteSourceBranch
@@ -134,7 +136,7 @@ For each Task (Task ID order unless the user ordered them):
 
 1. **Start.** `Set-WorkItemState.ps1 -Id <TaskId> -State "In Progress" -AssignedTo <session user>` (`[ADO-011]`; if the identity cannot be resolved, stop and ask).
 2. **Branch.** `git fetch origin` then create `<PBI branch>-<TaskId>` from `origin/<PBI branch>`. It must include every earlier Task's squash commit.
-3. **Implement.** Dispatch the resolved **primary** (subagent `<primary>` or fallback, prompt in [reference.md](reference.md#implementer-prompt)). It follows its role definition and `${CLAUDE_PLUGIN_ROOT}/policy/orchestration/procedures/create-change-pr.md`, except that the PR target is the PBI branch. Scope is that Task only; the PBI AC is the test oracle; tests in the same change; C# follows [sonar-rules.md](sonar-rules.md) and passes its check before hand-back. The primary also writes the task PR description to `pr/<TaskId>.md` (under 4,000 characters, the Azure DevOps limit) and its report to `reports/<TaskId>-impl-r<round>.md`, and hands back the implementer block.
+3. **Implement.** Dispatch the resolved **primary** (subagent `<primary>` or fallback, prompt in [reference.md](reference.md#implementer-prompt)). It follows its role definition and `${PLUGIN_ROOT}/policy/orchestration/procedures/create-change-pr.md`, except that the PR target is the PBI branch. Scope is that Task only; the PBI AC is the test oracle; tests in the same change; C# follows [sonar-rules.md](sonar-rules.md) and passes its check before hand-back. The primary also writes the task PR description to `pr/<TaskId>.md` (under 4,000 characters, the Azure DevOps limit) and its report to `reports/<TaskId>-impl-r<round>.md`, and hands back the implementer block.
 4. **Commit and push.** Subject `AB#<TaskId> <imperative intent>`; body `Parent PBI AB#<PBIId>.` plus a test note. Stage only this Task's files. `git push -u origin <task branch>`.
 5. **PR.** `New-PullRequest.ps1 -Repo <repo> -Source <task branch> -Target <PBI branch> -Title "AB#<TaskId> <intent>" -Description (Get-Content -Raw <run folder>/pr/<TaskId>.md)`. The description is the file the primary wrote, per [reference.md](reference.md#task-pr-description) (`[ADO-004]`); open the PR from the file without recomposing it. Name PRs `PR !<id>`, never `#<id>` (`[ADO-013]`).
 6. **Link.** `Set-WorkItemPullRequestLink.ps1 -WorkItemId <TaskId>,<PBIId> -PullRequestId <id>`; verify both sides (`link-task-to-pull-request` procedure).

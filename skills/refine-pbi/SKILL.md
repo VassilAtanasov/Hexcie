@@ -13,13 +13,15 @@ description: >-
   implement from (for example PBI 1234).
 ---
 
+> `${PLUGIN_ROOT}` below is the Hexcie plugin folder: the folder that holds `plugin.json`, two levels above this file. In PowerShell, set `$env:PLUGIN_ROOT` to it before running a Hexcie script.
+
 # Refine PBI
 
 The purpose of this skill is to give the **implementation agent** the technical architecture and coding details it needs to fulfill this PBI's requirements and match its acceptance criteria.
 
 The only write is the PBI's new child Tasks. Each Task's description is the implementation agent's plan for that slice, so it does not need a second architecture pass; one more Task tells a person what to check by hand. This skill posts **no** Discussion comment and does **not** create PBIs.
 
-Announce **Hexcie**, then adopt **architecture-agent** for the analysis (`${CLAUDE_PLUGIN_ROOT}/policy/agents/architecture-agent.md`, routing from `${CLAUDE_PLUGIN_ROOT}/policy/orchestration/routing.md` at use time). Name the repo-type primary the implementer should adopt.
+Announce **Hexcie**, then adopt **architecture-agent** for the analysis (the `architecture-agent` custom agent, defined in `${PLUGIN_ROOT}/com.github.copilot/agents/architecture-agent.agent.md`; routing from `${PLUGIN_ROOT}/policy/orchestration/routing.md` at use time). Name the repo-type primary the implementer should adopt.
 
 ## When to use
 
@@ -34,12 +36,12 @@ The user names a PBI ID (or a work-item URL containing it) and wants that PBI ma
 - **Every Task this skill creates has a Description.** Never call `New-Task.ps1` without `-Description`. The description is HTML from the templates in [reference.md](reference.md#task-descriptions) and is enough to implement the slice without any other document.
 - **At least one QA Task.** After this skill runs, the PBI has a Task whose title starts with `QA:`, listing every acceptance criterion as a check a person runs by hand. If one already exists, do not create another. An agent never implements or closes it.
 - **Tasks are created only after the user reviews them.** Show the full list of Tasks to be created and wait for an explicit yes. No Task is created before that answer, and a yes covers only the list that was shown.
-- **Config.** Read the Hexcie config (`Get-HexcieConfigValue` in `${CLAUDE_PLUGIN_ROOT}/tooling/shared/HexcieConfig.psm1`) before the first ADO call. A missing or placeholder value stops the skill with the key named.
+- **Config.** Read the Hexcie config (`Get-HexcieConfigValue` in `${PLUGIN_ROOT}/tooling/shared/HexcieConfig.psm1`) before the first ADO call. A missing or placeholder value stops the skill with the key named.
 - **Policy current `[GLB-071]`** before the first write: confirm the Hexcie checkout is current with its `origin/main`; if it is behind, say so and ask.
 - Decide from evidence when the answer is clear. Ask only when the unanswered choice would make the implementer build the wrong thing or miss an acceptance criterion.
 - Never log, echo, or store secrets, tokens or personal data `[GLB-040]`.
 - Do not conflate two services or modules because their names are alike; confirm the owner from source.
-- Resolve `ado/*` script names from `${CLAUDE_PLUGIN_ROOT}/tooling/README.md` at use time. Prefer those scripts.
+- Resolve `ado/*` script names from `${PLUGIN_ROOT}/tooling/README.md` at use time. Prefer those scripts.
 - If the PBI was discovered as someone else's item and the user did not name that ID, do not file Tasks (`ADO-012`). Naming the PBI ID counts as naming it.
 
 ## Inputs
@@ -53,7 +55,7 @@ Load, in order:
 3. Existing child Tasks (`Get-WorkItemChildren.ps1`), with their descriptions. A slice an existing Task covers is not filed again. Note whether a `QA:` Task exists.
 4. Existing Discussion comments, read-only. An earlier `refine-pbi` comment (older runs posted one) is evidence of decisions already taken; cite it, do not edit it. If that read fails, say so and continue without it.
 5. Product docs: the target repositories' `README.md`, `AGENTS.md`, `docs/` (plans, ADRs, specs) and any architecture notes they link. Search them for the PBI id, the Feature id and distinctive title words.
-6. Hexcie policy: the role definitions, the repo-type guideline for each target repository, the concern guidelines it lists, and `${CLAUDE_PLUGIN_ROOT}/policy/adr/`. Repository names, types and default branches come from the config (`workspace.repositories`).
+6. Hexcie policy: the role definitions, the repo-type guideline for each target repository, the concern guidelines it lists, and `${PLUGIN_ROOT}/policy/adr/`. Repository names, types and default branches come from the config (`workspace.repositories`).
 7. Source in the target repositories. This is where coding details come from: the existing seam the implementer extends. No guessed APIs or file paths.
 
 Authority when sources disagree: an accepted ADR (product or Hexcie) outranks a note or a draft. Inspected code outranks a draft. Record the conflict instead of silently picking.
@@ -106,7 +108,7 @@ Show in chat the verdict, a table (number, title, acceptance criteria covered) a
 - **Changes asked for:** apply them, show the changed list, and ask again. The human QA Task and the description on every Task are not optional; if the user asks to drop either, say so and keep it.
 - **No:** create nothing. Report that no Tasks were filed and where the drafts are.
 
-Create with `${CLAUDE_PLUGIN_ROOT}/tooling/ado/New-Task.ps1`; confirm its parameters with `Get-Help` first.
+Create with `${PLUGIN_ROOT}/tooling/ado/New-Task.ps1`; confirm its parameters with `Get-Help` first.
 
 1. Policy current check `[GLB-071]`.
 2. Create the implementation Tasks in build order, one call at a time, so their ids ascend in that order: `build-pbi` builds in Task id order. Create the human QA Task last.

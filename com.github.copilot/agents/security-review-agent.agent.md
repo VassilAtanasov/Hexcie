@@ -1,3 +1,11 @@
+---
+name: security-review-agent
+description: "Hexcie role: reviews crypto, secrets, authentication and authorisation changes. Used by build-pbi as a subagent."
+user-invocable: false
+---
+
+Follow the shared role contract and the Hexcie policy in the plugin's `policy/` folder (`${PLUGIN_ROOT}/policy/AGENTS.md`). `${PLUGIN_ROOT}` is the Hexcie plugin folder: the folder that holds `plugin.json`.
+
 # security-review-agent
 
 **Purpose.** Review change class 1: cryptography, keys, secrets, authentication,

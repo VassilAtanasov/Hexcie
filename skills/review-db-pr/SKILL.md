@@ -12,11 +12,13 @@ description: >-
   pushing (for example review-db-pr 42).
 ---
 
+> `${PLUGIN_ROOT}` below is the Hexcie plugin folder: the folder that holds `plugin.json`, two levels above this file. In PowerShell, set `$env:PLUGIN_ROOT` to it before running a Hexcie script.
+
 # Review DB PR
 
-Hexcie review of the **database part** of one PR, so the DB reviewer group (`review.dbReviewerGroup` in the config) and the class 3 data gate are not where these problems are first met. **Not** a Hexcie role definition, and **not** a replacement for the human DB reviewers' approval, `security-review-agent`, or the class 3 gate (`DAT-003`, `${CLAUDE_PLUGIN_ROOT}/policy/security/APPROVAL_GATES.md`).
+Hexcie review of the **database part** of one PR, so the DB reviewer group (`review.dbReviewerGroup` in the config) and the class 3 data gate are not where these problems are first met. **Not** a Hexcie role definition, and **not** a replacement for the human DB reviewers' approval, `security-review-agent`, or the class 3 gate (`DAT-003`, `${PLUGIN_ROOT}/policy/security/APPROVAL_GATES.md`).
 
-Announce before acting (`[GLB-070]`): Hexcie, session **review-db-pr**, operating as the lead reviewer resolved from `${CLAUDE_PLUGIN_ROOT}/policy/orchestration/routing.json` for the PR's repo type (for example `backend-quality-agent` for `backend-service`), with `data-engineer-agent` added when the diff is destructive or crosses databases, and `security-review-agent` when it touches encrypted or sensitive columns. Resolve at run time; never cache routing here.
+Announce before acting (`[GLB-070]`): Hexcie, session **review-db-pr**, operating as the lead reviewer resolved from `${PLUGIN_ROOT}/policy/orchestration/routing.json` for the PR's repo type (for example `backend-quality-agent` for `backend-service`), with `data-engineer-agent` added when the diff is destructive or crosses databases, and `security-review-agent` when it touches encrypted or sensitive columns. Resolve at run time; never cache routing here.
 
 ## When to use
 
@@ -37,7 +39,7 @@ Not for: designing the schema (refine-pbi), tuning a live database, or stores ot
 - **Other people's threads.** Never reply on, resolve or close a thread this skill did not open. Never reply on the analyzer bot (`review.analyzerBots` in the config) or another bot's thread.
 - **Never deploy** a DACPAC or apply a migration to a shared environment. A scratch local catalog is allowed only on the user's yes ([Verify](#4-verify-optional)).
 - **Never merge**, arm auto-complete, or push to a default, release or environment branch (`[GLB-003]`, `[GLB-024]`).
-- Resolve `ado/*` script names from `${CLAUDE_PLUGIN_ROOT}/tooling/README.md` at time of use.
+- Resolve `ado/*` script names from `${PLUGIN_ROOT}/tooling/README.md` at time of use.
 
 ## Inputs
 
@@ -68,7 +70,7 @@ review-db-pr <PR>:
 
 ### 1. Resolve
 
-Repo, repo type and `defaultBranch` from the config (`workspace.repositories`, `[GLB-002]`). Lead reviewer and change classes from `${CLAUDE_PLUGIN_ROOT}/policy/orchestration/routing.json` (routing.md steps 1 to 4). Class 3 applies when the diff is destructive or crosses databases. State the role and its basis.
+Repo, repo type and `defaultBranch` from the config (`workspace.repositories`, `[GLB-002]`). Lead reviewer and change classes from `${PLUGIN_ROOT}/policy/orchestration/routing.json` (routing.md steps 1 to 4). Class 3 applies when the diff is destructive or crosses databases. State the role and its basis.
 
 Run folder: `.hexcie/review-db-pr/<PR>/` at the workspace root (`workspace.root`), beside build-pbi's run folders (`--local`: `.hexcie/review-db-pr/local-<branch>/`). Never commit it.
 

@@ -17,7 +17,8 @@ nothing) needs only Tier A.
 
 2. [`orchestration/routing.md`](orchestration/routing.md): the primary role and
    change class for the target repository.
-3. The role's definition in [`agents/`](agents), the target repository's
+3. The role's definition in [`agents/`](agents) (the custom agents in
+   [`com.github.copilot/agents/`](../com.github.copilot/agents)), the target repository's
    [`guidelines/repo-types/<type>.md`](guidelines/repo-types), and the concern
    guidelines that repo type lists.
 4. [`drift/KNOWN_DRIFT.md`](drift/KNOWN_DRIFT.md) for the target repository.

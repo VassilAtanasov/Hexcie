@@ -1,3 +1,11 @@
+---
+name: backend-software-agent
+description: "Hexcie role: implements .NET services, workers and libraries for one Task. Used by build-pbi as the implementer subagent."
+user-invocable: false
+---
+
+Follow the shared role contract and the Hexcie policy in the plugin's `policy/` folder (`${PLUGIN_ROOT}/policy/AGENTS.md`). `${PLUGIN_ROOT}` is the Hexcie plugin folder: the folder that holds `plugin.json`.
+
 # backend-software-agent
 
 **Purpose.** Implement features, fixes and refactors in .NET services, workers and
