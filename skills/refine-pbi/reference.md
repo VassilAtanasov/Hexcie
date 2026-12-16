@@ -77,7 +77,7 @@ Repeat the acceptance-criterion block once per criterion the slice covers. Pair 
 <p><b>Requirement:</b> {description or scope line}.</p>
 <p><b>Acceptance criterion:</b> GIVEN {context} WHEN {action} THEN {result}.</p>
 <p><b>Coding:</b> Extend {evidenced file, type, endpoint, or pattern}. Implement {the behavior that makes the THEN true}.</p>
-<p><b>Show the criterion:</b> {the test or check that proves the THEN}.</p>
+<p><b>Show the criterion:</b> {the repository's unit, integration, end-to-end or manual check that proves the THEN; name any needed fixture, isolated dependency or prerequisite. Distinguish an existing check from one this Task must add}.</p>
 <p><b>Blocked by:</b> {unknown, or None.}</p>
 
 <h3>Boundaries</h3>
@@ -101,6 +101,9 @@ Repeat the acceptance-criterion block once per criterion the slice covers. Pair 
 ```
 
 Keep only the Architecture lines that constrain this slice. When Decisions taken or Unknowns is empty, one item: `None.`
+If the slice changes a generated contract or invalidates existing architecture,
+schema or test-traceability docs, name the regeneration/check or doc update in
+the Coding detail.
 
 
 ### QA Task
