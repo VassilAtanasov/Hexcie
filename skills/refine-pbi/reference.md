@@ -38,17 +38,36 @@ Use whichever array the payload actually has (`comments` is the documented one).
 
 If this call fails, say so in the output and continue without prior comments. Do not claim there were none.
 
-## Task descriptions
+## Dev template
 
-Task descriptions are HTML, passed to `New-Task.ps1 -Description`. Escape `&`, `<`, and `>` in titles and evidence quotes. No Markdown headings, no fences. Coding names only files, types, endpoints, and patterns found in source. A new type that does not exist yet is `unknown`, with the repo and the capability named. No secrets, tokens or personal data.
+Identify the team that owns the PBI and inspect its `Dev` template for work-item
+type `Task` in Azure DevOps. Use the team's saved template or ask the user for
+its template link or complete field/default mapping. Opening an unsaved form
+from a template link is read-only: do not save it to discover its fields. Use
+the template's values, not values copied from an existing Task or inferred from
+the template name. In particular, resolve `Microsoft.VSTS.Common.Activity`
+and every other template-supplied ancillary field (for example, tags or custom
+fields if the template sets them). Do not invent values for fields it leaves blank.
+
+Record the source and the resolved values by field reference name in the review
+file. Use the approved slice title and HTML description, and the parent PBI's
+link, area and iteration. Pass the remaining defaults via `-Fields`; do not
+duplicate the first-class parameters in that map. If the template or its fields
+cannot be verified or applied, stop before creating Tasks and report what is
+missing or conflicts. Do not substitute a plain Task.
 
 ```powershell
 $desc = @'
 <p><b>Goal:</b> …</p>
 '@
 & "$env:PLUGIN_ROOT/tooling/ado/New-Task.ps1" -Title '<imperative intent>' -ParentId <PBIId> `
-    -AreaPath '<PBI area path>' -IterationPath '<PBI iteration path>' -Description $desc
+    -AreaPath '<PBI area path>' -IterationPath '<PBI iteration path>' -Description $desc `
+    -Fields $reviewedDevFields
 ```
+
+## Task descriptions
+
+Task descriptions are HTML, passed to `New-Task.ps1 -Description`. Escape `&`, `<`, and `>` in titles and evidence quotes. No Markdown headings, no fences. Coding names only files, types, endpoints, and patterns found in source. A new type that does not exist yet is `unknown`, with the repo and the capability named. No secrets, tokens or personal data.
 
 ### Implementation Task
 
@@ -106,7 +125,7 @@ schema or test-traceability docs, name the regeneration/check or doc update in
 the Coding detail.
 
 
-### QA Task
+### QA Task (only on explicit request)
 
 Title `QA: {PBI title}`.
 
@@ -135,9 +154,11 @@ Existing Tasks: {ids and titles, or none}. Earlier refine-pbi comment: {#id, or 
 
 ## 1. {Task title}
 Covers: AC {n, n}
+Dev template: {team and source}
+Fields to apply: {field reference names and values}
 {the HTML description, exactly as it will be created}
 
-## {last}. QA: {PBI title}
+## {last}. QA: {PBI title} — omit this section unless explicitly requested
 {the HTML description}
 
 ## Held back
@@ -153,4 +174,4 @@ Create the Tasks from this file after the user's yes, so what is created is what
 
 User: `refine-pbi 1234`
 
-Load PBI 1234, its acceptance criteria, its Feature and Epic, sibling PBIs, child Tasks, and any earlier comment whose text contains `refine-pbi`. Search the product docs for `1234` and the parent Feature id. Read the owning repo from the config (`workspace.repositories`) and the code that repo already has for this behavior. For each acceptance criterion, work out the architecture and the coding seam that make it true. Ask only if that would fork the implementation. Draft one Task per slice that no existing Task covers, each with its description, and the `QA:` Task if the PBI has none. Show the drafts and ask; create them on a yes. Post no comment. Leave the PBI form and its existing Tasks as they were.
+Load PBI 1234, its acceptance criteria, its Feature and Epic, sibling PBIs, child Tasks, and earlier refinement comments. Use the product docs and code to locate the implementation seam for each criterion. Draft one Task per uncovered slice with its description and the target team's verified Dev template field values. Do not draft a `QA:` Task for this request. Show the drafts and ask; create them on a yes. Post no comment and leave the PBI and existing Tasks unchanged.

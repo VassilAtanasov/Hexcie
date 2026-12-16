@@ -5,7 +5,8 @@ description: >-
   its requirements and match its acceptance criteria. Investigates the
   owning product code, its docs and ADRs, and Hexcie policy, then files the PBI's child Tasks: one per implementation slice,
   each with a description that carries the architecture and coding detail for
-  the acceptance criteria it covers, plus at least one human QA Task. Shows the
+  the acceptance criteria it covers, using the Azure DevOps Dev template. Drafts
+  a human QA Task only when explicitly requested. Shows the
   Tasks for review and creates them only on the user's yes. Asks pickable
   questions only when a choice would change the implementation. Posts no
   Discussion comment. Does not change PBI fields or state, or existing Tasks.
@@ -19,7 +20,7 @@ description: >-
 
 The purpose of this skill is to give the **implementation agent** the technical architecture and coding details it needs to fulfill this PBI's requirements and match its acceptance criteria.
 
-The only write is the PBI's new child Tasks. Each Task's description is the implementation agent's plan for that slice, so it does not need a second architecture pass; one more Task tells a person what to check by hand. This skill posts **no** Discussion comment and does **not** create PBIs.
+The only write is the PBI's new child Tasks. Each implementation Task's description is the implementation agent's plan for that slice, so it does not need a second architecture pass. This skill posts **no** Discussion comment and does **not** create PBIs.
 
 Announce **Hexcie**, then adopt **architecture-agent** for the analysis (the `architecture-agent` custom agent, defined in `${PLUGIN_ROOT}/com.github.copilot/agents/architecture-agent.agent.md`; routing from `${PLUGIN_ROOT}/policy/orchestration/routing.md` at use time). Name the repo-type primary the implementer should adopt.
 
@@ -34,7 +35,8 @@ The user names a PBI ID (or a work-item URL containing it) and wants that PBI ma
 - Do not invent product or design facts. Unevidenced items are `unknown` plus a follow-up (`GLB-012`).
 - **New Tasks only.** Do not post a Discussion comment. Do not change the PBI's Title, Description, Acceptance Criteria, any custom text field, state, assignment, area, or iteration. Do not edit, re-parent, re-state or delete an existing Task.
 - **Every Task this skill creates has a Description.** Never call `New-Task.ps1` without `-Description`. The description is HTML from the templates in [reference.md](reference.md#task-descriptions) and is enough to implement the slice without any other document.
-- **At least one QA Task.** After this skill runs, the PBI has a Task whose title starts with `QA:`, listing every acceptance criterion as a check a person runs by hand. If one already exists, do not create another. An agent never implements or closes it.
+- **QA Tasks are opt-in.** Draft a human `QA:` Task only when the user explicitly asks for one. Approval of implementation Tasks alone is not a QA request. Leave existing QA Tasks unchanged. Every implementation slice still states how to verify its acceptance criteria.
+- **Dev template.** Use the target team's Azure DevOps `Dev` Task template for every new implementation Task, including Activity and all other applicable field defaults, not just the description. Resolve the defaults before review and stop if they cannot be verified. See [Dev template](reference.md#dev-template).
 - **Tasks are created only after the user reviews them.** Show the full list of Tasks to be created and wait for an explicit yes. No Task is created before that answer, and a yes covers only the list that was shown.
 - **Config.** Read the Hexcie config (`Get-HexcieConfigValue` in `${PLUGIN_ROOT}/tooling/shared/HexcieConfig.psm1`) before the first ADO call. A missing or placeholder value stops the skill with the key named.
 - **Coding standards.** For each owning product repository, resolve any configured profile with `Get-HexcieCodingStandardsProfile` before drafting or creating Tasks. Save its pinned snapshot as `coding-standards-<repository-index>.md` under the PBI's `.hexcie/refine-pbi/<PBIId>/inputs/` run folder, and map each index to its repository and revision in the review file. Cite the applicable revision and document paths in the Task descriptions. A configured profile that is unreadable or incomplete blocks Task creation; no profile preserves current behavior. See `${PLUGIN_ROOT}/policy/guidelines/coding-standards.md`.
@@ -76,7 +78,8 @@ refine-pbi:
 - [ ] Investigate product docs, ADRs, Hexcie policy, and the code the implementer will change
 - [ ] Resolve configured standards profiles and surface conflicts or unsupported frontend slices
 - [ ] Map every AC to architecture + coding detail; ask only if that map would fork
-- [ ] Split the map into slices in build order; draft one Task per unfiled slice, and one QA Task
+- [ ] Resolve the Dev template; draft one Task per unfiled implementation slice in build order
+- [ ] Draft a human QA Task only if explicitly requested and not already filed
 - [ ] Show the Tasks for review; create them only on the user's yes
 - [ ] Return PBI URL, Task ids, verdict, decisions, unknowns
 ```
@@ -106,23 +109,23 @@ Verdict `Ready` means every acceptance criterion has enough architecture and cod
 
 1. **Slices.** Split the work into slices in build order. Every acceptance criterion is covered by at least one slice. Drop every slice an existing child Task already covers. When the verdict is `Needs Decision` or `Blocked`, hold back every slice that depends on a blocked acceptance criterion, and say which and why.
 2. **Implementation Task.** Title is the slice's imperative intent, without the PBI id. The description, from the implementation template, carries: the goal, the repo and primary agent, the architecture that constrains the slice, and for each acceptance criterion it covers the criterion text, the coding detail with its evidenced seam, and the test or check that shows the THEN. Then what it depends on, what it leaves alone, the decisions taken with their citations, and the unknowns. Architecture shared by several slices is repeated in each, briefly: a Task is read on its own.
-3. **QA Task.** If no child Task's title starts with `QA:`, draft one: `QA: <PBI title>`. Its description, from the QA template, lists **every** acceptance criterion as a numbered check with the steps and the expected result, and names the environment and the test data needed. Test data never includes real personal data or secrets; use the repository's own fixtures. One Task covers all criteria; draft a second only when the criteria are checked in two separate operator UIs or environments.
-4. **Review file.** Write the drafts to the review file ([reference.md](reference.md#review-file)): verdict, then each Task in creation order with its title and full description, the human QA Task last, then held-back slices.
+3. **QA Task (on explicit request only).** If no child Task's title starts with `QA:`, draft one: `QA: <PBI title>`. Its description, from the QA template, lists **every** acceptance criterion as a numbered check with steps, expected results, environment and test data. Use repository fixtures, never real personal data or secrets.
+4. **Review file.** Write the drafts to the review file ([reference.md](reference.md#review-file)): verdict, then each Task in creation order with its title, full description and resolved field values, any requested human QA Task last, then held-back slices.
 
 ### Review, then create
 
 Show in chat the verdict, a table (number, title, acceptance criteria covered) and the review file link, then ask once (a pickable question): create these Tasks, or change the list first. Wait.
 
 - **Yes:** create exactly the drafts shown.
-- **Changes asked for:** apply them, show the changed list, and ask again. The human QA Task and the description on every Task are not optional; if the user asks to drop either, say so and keep it.
+- **Changes asked for:** apply them, show the changed list, and ask again. Every Task must retain its description.
 - **No:** create nothing. Report that no Tasks were filed and where the drafts are.
 
 Create with `${PLUGIN_ROOT}/tooling/ado/New-Task.ps1`; confirm its parameters with `Get-Help` first.
 
 1. Policy current check `[GLB-071]`.
-2. Create the implementation Tasks in build order, one call at a time, so their ids ascend in that order: `build-pbi` builds in Task id order. Create the human QA Task last.
-3. Each call: `-Title`, `-ParentId <PBIId>`, `-AreaPath` and `-IterationPath` copied from the PBI, `-Description` taken from the review file.
-4. Leave the Tasks unassigned in their initial state. Do not set state or `AssignedTo`.
+2. Create the implementation Tasks in build order, one call at a time, so their ids ascend in that order: `build-pbi` builds in Task id order. If a human QA Task was requested and approved, create it last.
+3. Each call: `-Title`, `-ParentId <PBIId>`, `-AreaPath` and `-IterationPath` copied from the PBI, `-Description` taken from the review file. For every implementation Task, also pass the reviewed Dev template defaults via `-Fields`.
+4. Leave the Tasks unassigned in their initial state. If the Dev template conflicts with these constraints, stop and report the conflict rather than dropping fields silently.
 5. Confirm with `Get-WorkItemChildren.ps1 -Id <PBIId>` that each new Task is under the PBI. If a create fails, stop; report the Tasks already created and the slices left. Do not retry with a hand-rolled call.
 
 A later run files only slices that no existing Task covers, and never a second `QA:` Task. It does not rewrite the description of a Task an earlier run created; if the new analysis changes a slice already filed, say so in the output and leave the Task as it is.
@@ -131,7 +134,7 @@ A later run files only slices that no existing Task covers, and never a second `
 
 - PBI id and URL (`<ado.orgUrl>/<ado.project>/_workitems/edit/<id>`, from the config).
 - Verdict: whether the implementation agent can meet every acceptance criterion from the Tasks.
-- Tasks created: id, title, and the acceptance criteria each covers; the `QA:` Task id (created now, or the one that already existed).
+- Tasks created: id, title, and the acceptance criteria each covers. Mention the `QA:` Task id only if one exists or was created.
 - Slices held back and why. Decisions applied, and any acceptance criterion still blocked.
 - Existing Tasks with an empty description, if any: listed, not edited.
 - If the user declined: no Tasks were filed, and the review file's path.
