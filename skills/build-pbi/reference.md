@@ -326,8 +326,15 @@ PBI AB#<PBIId> acceptance criteria: <RUN_FOLDER>/inputs/acceptance-criteria.txt
 Repository: <ABS_REPO> on origin/<PBI_BRANCH>.
 How to run: repo README / AGENTS.md / docs. Do not invent hosts or ports.
 Tools: HTTP client, browser tools, or the repo's test host, as evidenced.
+Use the repository's isolated test setup and synthetic data; confirm effective
+targets and external doubles before a check that writes or triggers side effects.
+If isolation cannot be verified, stop that check and mark it UNVERIFIABLE.
+Do not use a shared environment without explicit human direction in-session.
 
-For EACH criterion: PASS | FAIL | UNVERIFIABLE — criterion — what you did.
+For EACH criterion: PASS | FAIL | UNVERIFIABLE — criterion — named check, observed
+result, and evidence (test result, trace, or manual steps). An overall green
+build is not per-criterion evidence. Report relevant suites that did not run
+(including suites only scheduled after merge) under NOT-EXERCISED.
 Never mark UNVERIFIABLE as PASS. Never install new tooling; missing tool =
 UNVERIFIABLE. Never log secrets or personal data.
 
