@@ -1,5 +1,7 @@
 # Hexcie
 
+**Plugin version: `0.2.1`** (see [`plugin.json`](plugin.json)).
+
 Hexcie is an agent plugin for GitHub Copilot in VS Code: a .NET coding agent for teams that plan work on Azure DevOps boards, keep code in Azure DevOps or GitHub repositories (with Azure Pipelines or GitHub Actions), and run on Azure. It refines PBIs, builds a PBI through small reviewed PRs, and reviews database changes, under a written policy of approval gates and independent review. It is company-agnostic: everything about the company it serves lives in a local config file.
 
 It packages (Agent Plugins 1.0 layout, manifest in [`plugin.json`](plugin.json)):
@@ -22,6 +24,15 @@ This repo is also its own marketplace (`.claude-plugin/marketplace.json`, a form
 ```
 
 Instead of `/plugin marketplace add`, you can list the marketplace in your user `settings.json` with `"chat.plugins.marketplaces": ["VassilAtanasov/Hexcie"]`. You can also install straight from the repository with `/plugin install VassilAtanasov/Hexcie`.
+
+## Contributing
+
+Every change, including documentation-only changes, must increase the plugin
+version in the same PR. Use a patch bump for fixes and documentation (for
+example, `0.2.1` to `0.2.2`), or a larger bump when warranted. Keep the version
+in this README, [`plugin.json`](plugin.json), and both version fields in
+[`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) in sync.
+If another PR lands first with the same version, bump yours again.
 
 ## Configure
 
