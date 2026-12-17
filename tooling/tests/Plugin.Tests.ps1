@@ -24,12 +24,15 @@ Describe 'Plugin manifest' {
         $m.name | Should -Be 'hexcie'
     }
 
-    It 'matches the marketplace entry version' {
+    It 'matches both marketplace versions and the version displayed in the README' {
         $m = Get-Content -Raw (Join-Path $Root 'plugin.json') | ConvertFrom-Json
         $mp = Get-Content -Raw (Join-Path $Root '.claude-plugin/marketplace.json') | ConvertFrom-Json
         $entry = $mp.plugins | Where-Object name -EQ 'hexcie'
         $entry.source | Should -Be './'
+        $mp.version | Should -Be $m.version
         $entry.version | Should -Be $m.version
+        $readme = Get-Content -Raw (Join-Path $Root 'README.md')
+        $readme | Should -Match ('(?m)^\*\*Plugin version: `{0}`\*\*' -f [regex]::Escape($m.version))
     }
 
     It 'has no Claude-format manifest that would change format detection' {
