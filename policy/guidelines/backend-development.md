@@ -37,6 +37,34 @@ change existing public contracts or the approval gates below.
 - [BE-010] `MANDATORY` Code you add or change passes the repository's analyzers
   (Roslyn, Sonar) with no new warnings on added lines.
 
+## Architecture, style and contracts
+
+- [BE-011] `RECOMMENDED` Enforce dependency boundaries with project references
+  where possible. Where they cannot express the rule, extend an architecture
+  test to check the actual dependency (for example, reject a database context
+  injected into a controller that may legitimately reference persistence
+  types). Document narrow exceptions and catch stale ones as well as new
+  violations. Do not prescribe a new layering model for an existing product.
+- [BE-012] `RECOMMENDED` Make time-sensitive rules deterministic. Use the product's clock
+  abstraction (for example, `TimeProvider` where supported) and drive expiry,
+  retry and boundary cases with a controlled clock in tests.
+- [BE-013] `RECOMMENDED` Follow the repository's style and toolchain. Read the applicable
+  `.editorconfig`, analyzer settings, shared build properties and package
+  versions. Extend the nearby pattern within those constraints; do not copy
+  another application's formatter, package pins or naming wholesale.
+- [BE-014] `RECOMMENDED` If the repository generates
+  an API description or client, use its generator and drift check; do not
+  hand-edit generated files. Update affected contract, architecture or
+  data-flow docs in the same change. Coordinate with the consumer owner if
+  regeneration or validation crosses an ownership boundary; the existing
+  routing and approval gates still apply.
+- [BE-015] `RECOMMENDED` For outbound operations with side effects, distinguish
+  a confirmed rejection from a lost acknowledgement. A timeout does not prove
+  the operation failed. Use bounded retries for retryable failures; when the
+  outcome is unknown, reconcile it or use the receiver's documented deduplication
+  guarantee before resending. Test both cases and assert the resulting state
+  and number of sends.
+
 ## Anti-patterns
 
 - A new ORM, DI container, mapper or validation library where the repository already
