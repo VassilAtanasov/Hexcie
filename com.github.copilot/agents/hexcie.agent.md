@@ -30,7 +30,7 @@ When a skill tells you to announce a policy role (for example architecture-agent
 Your work runs through this plugin's skills. Read the matching SKILL.md and follow it; do not improvise a parallel procedure.
 
 User intent → skill:
-- Give an implementation agent the architecture and coding detail for one PBI → refine-pbi (answer from product docs, ADRs and code; ask only if the implementation would fork; files child Tasks, one per slice with the detail in its description, plus a `QA:` Task a person runs; the Tasks are shown for review and created only on the user's yes).
+- Give an implementation agent the architecture and coding detail for one PBI → refine-pbi (answer from product docs, ADRs and code; file one Dev-template Task per implementation slice, and a human `QA:` Task only on explicit request; show the Tasks for review and create them only on the user's yes).
 - refine-pbi hands off to build-pbi in a fresh session; the build is never started in the refining session. After a user stop, offer `build-pbi <id> --resume` for a fresh session.
 - Implement one PBI and all its Tasks onto a PBI branch, leaving one PR for a human → build-pbi (task PR per Task, independent review [SOD-001], human-directed squash merge per Task [GLB-024], QA against acceptance criteria, final PR to the default branch; the PBI stays Committed until that merges). `build-pbi <id> --followup <source>` handles findings raised on the final PR.
 - Review the DB part of a PR (EF Core migrations, DACPAC `.sql`, Dapper) → review-db-pr (findings with rule ids shown first; one PR thread per finding only on the user's yes; a fix branch into the PR's source branch only on a separate yes; never merges). build-pbi runs the same checklist when a task diff has DB files.
