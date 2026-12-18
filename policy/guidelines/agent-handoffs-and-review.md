@@ -28,7 +28,8 @@ A reviewer checks every item and records a verdict per item.
   `codingStandards` profile, check its pinned snapshot and cite applicable source
   documents for findings.
 - [HND-023] `MANDATORY` Security floor: no secrets or clear-text sensitive data;
-  class 1 changes reviewed by `security-review-agent`.
+  class 1 changes receive independent `security-review-agent` review, with the
+  human sign-offs recorded before merge. Class 1 alone does not block implementation.
 - [HND-024] `MANDATORY` Contracts: API and message contract changes are additive, or
   versioned with the producer and consumer owners named.
 - [HND-025] `MANDATORY` Tests: a behaviour change ships with tests at the

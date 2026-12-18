@@ -73,7 +73,9 @@ delivers findings and no branch.
   from a secret store (for example Azure Key Vault); see
   [`security-and-secrets.md`](security-and-secrets.md).
 - [GLB-042] `MANDATORY` Changes to cryptography, keys, secrets, or authentication and
-  authorisation configuration go through `security-review-agent` (change class 1).
+  authorisation configuration go through independent `security-review-agent`
+  review (change class 1). Class 1 alone does not block implementation, testing,
+  or PR creation; its human sign-offs are required before merge.
 
 ## Consistency
 
