@@ -140,11 +140,13 @@ Coding standards: <none | source revision, documents checked>
 Sound patterns seen: <one line each>
 Existing drift nearby (not this PR's): <table — rule>
 Not verified: <one line each>
-Gates: DB reviewer group (`review.dbReviewerGroup`) · class 3 <yes|no> · security <yes|no>
+Gates: DB reviewer group <configured name | not configured> · class 3 <yes|no> · security <yes|no>
 Threads: <finding #> → <thread id>   (after posting)
 ```
 
 `PASS` only with no must-fix finding.
+If `review.dbReviewerGroup` is unset, report `not configured` and continue.
+Its absence does not waive the Class 3 approval or host branch policies.
 
 ## Thread format
 
@@ -163,7 +165,7 @@ Summary thread:
 review_record: review-db-pr round <n> on <short sha>: <VERDICT>
 must-fix <n>, should-fix <n>, notes <n> (notes not posted)
 Must-fix: <rule> <file:line>; …
-Gates: DB reviewer group · class 3 <yes|no> · security <yes|no>
+Gates: DB reviewer group <configured name | not configured> · class 3 <yes|no> · security <yes|no>
 ```
 
 Notes are not posted as threads; they stay in the report.

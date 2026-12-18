@@ -40,7 +40,7 @@ The user names a PBI ID (or a work-item URL containing it) and wants that PBI ma
 - **Tasks are created only after the user reviews them.** Show the full list of Tasks to be created and wait for an explicit yes. No Task is created before that answer, and a yes covers only the list that was shown.
 - **Config.** Read the Hexcie config (`Get-HexcieConfigValue` in `${PLUGIN_ROOT}/tooling/shared/HexcieConfig.psm1`) before the first ADO call. A missing or placeholder value stops the skill with the key named.
 - **Coding standards.** For each owning product repository, resolve any configured profile with `Get-HexcieCodingStandardsProfile` before drafting or creating Tasks. Save its pinned snapshot as `coding-standards-<repository-index>.md` under the PBI's `.hexcie/refine-pbi/<PBIId>/inputs/` run folder, and map each index to its repository and revision in the review file. Cite the applicable revision and document paths in the Task descriptions. A configured profile that is unreadable or incomplete blocks Task creation; no profile preserves current behavior. See `${PLUGIN_ROOT}/policy/guidelines/coding-standards.md`.
-- **Policy current `[GLB-071]`** before the first write: confirm the Hexcie checkout is current with its `origin/main`; if it is behind, say so and ask.
+- **Product evidence `[GLB-071]`.** Use the bundled Hexcie policy. Before inspecting product docs and source, refresh the branch used for each repository's evidence: the configured default branch, or a separately established POC branch. Record the fetched commit and inspect that revision, not an unrelated or dirty worktree. See [Product repository freshness](../build-pbi/reference.md#product-repository-freshness).
 - Decide from evidence when the answer is clear. Ask only when the unanswered choice would make the implementer build the wrong thing or miss an acceptance criterion.
 - Never log, echo, or store secrets, tokens or personal data `[GLB-040]`.
 - Do not conflate two services or modules because their names are alike; confirm the owner from source.
@@ -122,7 +122,7 @@ Show in chat the verdict, a table (number, title, acceptance criteria covered) a
 
 Create with `${PLUGIN_ROOT}/tooling/ado/New-Task.ps1`; confirm its parameters with `Get-Help` first.
 
-1. Policy current check `[GLB-071]`.
+1. Refresh the product branches used as evidence. If a required refresh fails, stop and report the repository and ref. If a branch moved, verify the draft still matches the source; show any revised Tasks and get approval again before creating them.
 2. Create the implementation Tasks in build order, one call at a time, so their ids ascend in that order: `build-pbi` builds in Task id order. If a human QA Task was requested and approved, create it last.
 3. Each call: `-Title`, `-ParentId <PBIId>`, `-AreaPath` and `-IterationPath` copied from the PBI, `-Description` taken from the review file. For every implementation Task, also pass the reviewed Dev template defaults via `-Fields`.
 4. Leave the Tasks unassigned in their initial state. If the Dev template conflicts with these constraints, stop and report the conflict rather than dropping fields silently.

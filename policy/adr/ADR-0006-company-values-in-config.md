@@ -14,7 +14,8 @@ in the repository would tie it to one company.
 1. Every such value lives in the user's `~/.hexcie/config.json` (or `HEXCIE_CONFIG`),
    whose shape is `config.example.json`. The filled file is never committed.
 2. Tooling and skills read the config at the time of use and stop on a missing or
-   placeholder value.
+   placeholder value only if the operation requires it. The `review` section is
+   optional; absent review settings do not waive approvals or repository policies.
 
 ## Consequences
 

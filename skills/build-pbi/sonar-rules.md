@@ -1,7 +1,7 @@
 # Build PBI — C# analyzer guidance
 
-The analyzer bot (`review.analyzerBots` in the config) posts every analyzer
-finding on a line a PR adds or changes as a PR thread, info level included.
+Where enabled, the analyzer bot posts every analyzer finding on a line a PR adds
+or changes as a PR thread, info level included.
 `dotnet build` does not print all of them. Apply this guidance only after checking
 the changed projects' target frameworks, test frameworks, package versions,
 analyzer configuration, and repository standards snapshot.
@@ -64,8 +64,8 @@ The code reviewer reads every added loop for S3267, and the added lines for the 
 ## Findings on a PR
 
 - Change only the code. Never post on, reply to or resolve a thread from the analyzer bot (`review.analyzerBots` in the config).
-- On a build-pbi final PR, Sonar findings go in through `build-pbi <PBIId> --followup sonar`. A finding that matches a rule above is class `fix`.
+- On a build-pbi final PR, use `build-pbi <PBIId> --followup sonar` when `review.analyzerBots` is configured. A finding that matches a rule above is class `fix`.
 - A Sonar finding for a rule not in this table is fixed the same way. Report it so the table can be extended.
 - Sonar scans the whole final PR diff, so it also reports lines that came into the PBI branch from someone else's PR (in one observed case all four new findings were in tests merged from another developer's PR, three minutes before the scan). These are fixed the same way, class `fix`, and the plan row names the PR the lines came from.
-- A finding can arrive after any merge into the PBI branch, not only after build-pbi's own pushes. When something was merged into the PBI branch since the last read, run `--followup sonar` again before the final PR is merged.
+- A finding can arrive after any merge into the PBI branch, not only after build-pbi's own pushes. When something was merged into the PBI branch since the last read, run `--followup sonar` again before the final PR is merged if bot identities are configured. Otherwise, report that Hexcie did not verify bot threads; do not infer a clean scan.
 - A thread Sonar has cleared after a fix can still show as active with its text removed (`isDeleted`). Skip it; it needs no fix.

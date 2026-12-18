@@ -16,10 +16,11 @@ Rule strength is defined in [`README.md`](README.md).
   operating as and how it was resolved (named by the user, or by routing in
   [`../orchestration/routing.md`](../orchestration/routing.md)) before acting. If
   the role cannot be resolved, ask.
-- [GLB-071] `RECOMMENDED` Before an outward action (open or update a PR, merge,
-  create or move a work item), confirm the Hexcie checkout you are reading policy
-  from is current with its `origin/main`. If it is behind, say so and ask before
-  acting on the older text.
+- [GLB-071] `RECOMMENDED` Use the policy bundled with the installed Hexcie plugin;
+  no Hexcie clone or Git freshness check is required. When a change or work-item
+  write depends on product source, refresh the relevant branches in the owning
+  product repository and use the fetched commits. Do not rely on stale refs
+  after a failed fetch. Follow the skill's checks for the action.
 
 ## Change procedure
 

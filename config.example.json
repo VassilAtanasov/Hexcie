@@ -1,5 +1,5 @@
 {
-  "$comment": "Copy to ~/.hexcie/config.json (or set HEXCIE_CONFIG to its path) and fill in. Never commit the filled copy.",
+  "$comment": "Copy to ~/.hexcie/config.json (or set HEXCIE_CONFIG to its path) and fill in. The review section may be omitted. Never commit the filled copy.",
   "ado": {
     "orgUrl": "https://dev.azure.com/<organization>",
     "project": "<project>",

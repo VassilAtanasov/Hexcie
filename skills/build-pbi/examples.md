@@ -17,6 +17,7 @@ Invoke: `build-pbi 1234`
 ## Sequence
 
 ```text
+product repository    fetch origin/<configured default branch>
 PBI 1234            → Committed (ADO-009 bar met)
 Task <T1>             → In Progress, assigned to you
   branch  feature/1234-<pbi-slug>-<T1> from origin/PBI branch
@@ -52,7 +53,7 @@ stop (user)           fresh session: build-pbi 1234 --resume, to continue with T
 New session, `build-pbi 1234 --resume`:
 
 ```text
-policy check current; routing resolved again
+product refs refreshed; routing resolved again
 reconcile             <T1>–<T3> merged; <T4> not started
 Task <T4>             → In Progress …
 ```

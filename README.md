@@ -1,6 +1,6 @@
 # Hexcie
 
-**Plugin version: `0.2.2`** (see [`plugin.json`](plugin.json)).
+**Plugin version: `0.2.4`** (see [`plugin.json`](plugin.json)).
 
 Hexcie is an agent plugin for GitHub Copilot in VS Code: a .NET coding agent for teams that plan work on Azure DevOps boards, keep code in Azure DevOps or GitHub repositories (with Azure Pipelines or GitHub Actions), and run on Azure. It refines PBIs, builds a PBI through small reviewed PRs, and reviews database changes, under a written policy of approval gates and independent review. It is company-agnostic: everything about the company it serves lives in a local config file.
 
@@ -25,6 +25,11 @@ This repo is also its own marketplace (`.claude-plugin/marketplace.json`, a form
 
 Instead of `/plugin marketplace add`, you can list the marketplace in your user `settings.json` with `"chat.plugins.marketplaces": ["VassilAtanasov/Hexcie"]`. You can also install straight from the repository with `/plugin install VassilAtanasov/Hexcie`.
 
+The installed plugin includes its policy and tooling. You do not need a separate
+Hexcie clone. For PBI implementation, keep local checkouts of the product
+repositories under `workspace.root`. Hexcie checks their `origin` branches, not
+the plugin's Git history.
+
 ## Contributing
 
 Every change, including documentation-only changes, must increase the plugin
@@ -36,16 +41,23 @@ If another PR lands first with the same version, bump yours again.
 
 ## Configure
 
-Hexcie keeps every company value out of the repo ([ADR-0006](policy/adr/ADR-0006-company-values-in-config.md)). Copy the example and fill in the placeholders:
+Hexcie keeps every company value out of the repo ([ADR-0006](policy/adr/ADR-0006-company-values-in-config.md)). From the plugin folder, copy the bundled example and fill in the placeholders:
 
 ```powershell
 New-Item -ItemType Directory -Force ~/.hexcie | Out-Null
 Copy-Item ./config.example.json ~/.hexcie/config.json
 ```
 
-Set `HEXCIE_CONFIG` to use another path. A value left as `<placeholder>` makes the tooling stop with the key's name.
+Set `HEXCIE_CONFIG` to use another path. If an operation needs a value left as `<placeholder>`, it stops and names the key.
 
 Each repository in `workspace.repositories` names its `host`: `ado`, or `github` with `github: <owner>/<name>`. For a GitHub repository, connect it to Azure Boards (the Azure Boards app) so `AB#<id>` mentions link PRs to work items.
+
+### Optional review settings
+
+You can omit `review` if reviewer groups or analyzer accounts are not set up.
+`build-pbi` still runs independent reviews and honors human approvals and host
+branch policies. An explicit `build-pbi <PBIId> --followup sonar` needs
+`review.analyzerBots` to identify bot threads.
 
 ### Optional product coding standards
 
