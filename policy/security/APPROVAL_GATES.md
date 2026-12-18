@@ -15,8 +15,10 @@ in the PR description and records the required approval before merge.
 | 6 | Branch, release or repository governance | `architecture-agent` | Repository owner approves |
 
 A GitHub repository holds these approvals through branch protection and required
-reviewers on the repository ([GH-006]). The reviewer groups that hold these approvals in Azure DevOps come from the config
-(`review.requiredReviewerGroups`, `review.dbReviewerGroup`).
+reviewers on the repository ([GH-006]). In Azure DevOps, the optional Hexcie config
+keys `review.requiredReviewerGroups` and `review.dbReviewerGroup` name reviewer
+groups when they are configured. If they are absent, do not guess a group. The
+named human approvals above and the PR host's branch policies still apply.
 
 Class 1 gates **merge**, not implementation. The agent may implement, test, and
 open a PR without prior Class 1 approval, within the existing security rules.

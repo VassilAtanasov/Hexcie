@@ -6,7 +6,7 @@
 
 - Policy: `${PLUGIN_ROOT}/policy/`
 - Routing: `${PLUGIN_ROOT}/policy/orchestration/routing.json` (readable view `routing.md`)
-- Repositories, default branches, state names, reviewer groups, analyzer bots: the Hexcie config (`~/.hexcie/config.json` or `HEXCIE_CONFIG`)
+- Repositories, default branches, state names and optional review settings: the Hexcie config (`~/.hexcie/config.json` or `HEXCIE_CONFIG`).
 - Scripts: `${PLUGIN_ROOT}/tooling/ado/` (confirm names in `${PLUGIN_ROOT}/tooling/README.md`)
 - Skills: `${PLUGIN_ROOT}/skills/`; the DB checklist is `${PLUGIN_ROOT}/skills/review-db-pr/reference.md`; the Sonar rules are `${PLUGIN_ROOT}/skills/build-pbi/sonar-rules.md` ([sonar-rules.md](sonar-rules.md))
 - Workspace root: `workspace.root` in the config; the run folder sits under it, outside every clone.
@@ -33,15 +33,15 @@ Ledger shape (rewrite the whole file at each checkpoint):
 ```markdown
 # build-pbi <PBIId>: ledger
 
-Updated: <UTC time>   Policy: current @ <hexcie sha>
+Updated: <UTC time>   Hexcie plugin: <version from plugin.json>
 Repo: <repo>   Default branch: <defaultBranch>   PBI branch: <PBI_BRANCH> @ <sha>
 Routing (resolved this session, for the report only): primary <role>, lead <role>, classes <list>
 Order: <TaskId>, <TaskId>, …   Excluded: <TaskIds and why>
 Coding standards: <none | repository → source revision, once per configured repository>
 
-| Task | State | Branch | PR | Head | Code | Other reviews | Round | Squash | Stage |
-|---|---|---|---|---|---|---|---|---|---|
-| <TaskId> | Done | (deleted) | !<id> | <sha> | PASS | security PASS | 2 | <sha> | merged |
+| Task | State | Branch | PR | Head | Reviewed target | Code | Other reviews | Round | Squash | Stage |
+|---|---|---|---|---|---|---|---|---|---|---|
+| <TaskId> | Done | (deleted) | !<id> | <sha> | <sha> | PASS | security PASS | 2 | <sha> | merged |
 | <TaskId> | In Progress | …-<TaskId> | !<id> | <sha> | PASS | security REWORK | 1 | - | rework |
 
 QA: <not run | VERIFIED n/m @ sha | NOT VERIFIED @ sha, round n>
@@ -58,15 +58,16 @@ Waiting on the user: <question, or none>
 |---|---|---|
 | Task `Done`, PR completed, `AB#<TaskId>` commit on `origin/<PBI branch>` | merged | skip |
 | PR completed, commit on the PBI branch, Task not `Done` | merged | set the Task `Done` |
-| PR active, a verdict from every routed reviewer at the PR's head SHA, all PASS | awaiting merge direction | ask again |
-| PR active, any verdict REWORK or FAIL at the head SHA | rework | dispatch the primary with the report paths |
-| PR active, a verdict missing or recorded at an older SHA | in review | run the missing reviews |
+| PR active, a verdict from every routed reviewer for the current source and target commits, all PASS | awaiting merge direction | ask again |
+| PR active, any verdict REWORK or FAIL for the current source and target commits | rework | dispatch the primary with the report paths |
+| PR active, a verdict missing or recorded against different or unknown commits | in review | run the missing or stale reviews |
 | Task `In Progress`, task branch on origin, no PR | implementing | inspect the branch; finish, or open the PR |
 | Task `In Progress`, no branch | not started | create the branch |
 | Task `To Do` | not started | start the Task |
 | PR abandoned | (stop) | ask the user |
 
-A verdict counts only if the ledger records the head SHA it was given at and that SHA is still the PR's head.
+A verdict counts only if the ledger records both commits it used and those
+commits still match the PR's source and target.
 
 ## Handback
 
@@ -135,20 +136,32 @@ NOT-EXERCISED: <one line each, or none>
 - A decision that changes an earlier one adds a new row and marks the old one `superseded by D-<n>`.
 - Only the orchestrator writes this file.
 
-## Policy check
+## Product repository freshness
+
+Use the policy and scripts bundled with the installed plugin. Resolve the product
+checkout from the Hexcie config and verify `origin` points to the intended
+product repository; never print credentials in a remote URL. Run the following
+in that checkout for each required branch. `$RepoPath` is the product checkout
+path and `$Branch` is the branch name without `refs/heads/`.
 
 ```powershell
-git -C $env:PLUGIN_ROOT fetch origin main --quiet
-git -C $env:PLUGIN_ROOT rev-list --count HEAD..origin/main   # 0 = current
+git -C $RepoPath fetch --no-tags origin "+refs/heads/${Branch}:refs/remotes/origin/${Branch}"
+if ($LASTEXITCODE -ne 0) { throw "Cannot fetch origin/$Branch for '$RepoPath'." }
+git -C $RepoPath rev-parse --verify "refs/remotes/origin/$Branch^{commit}"
+if ($LASTEXITCODE -ne 0) { throw "Cannot resolve the fetched origin/$Branch for '$RepoPath'." }
 ```
 
-| Result | Action |
-|---|---|
-| `0` | Proceed. |
-| more than `0` | Say how many commits behind, and ask before the next outward action; suggest updating the plugin (`git pull` in a clone, or `/plugin update hexcie`). |
-| fetch fails | Say so, and proceed only when the user directs that one action. |
+The explicit refspec refreshes the remote-tracking ref even in a single-branch
+clone; it does not change the checked-out branch. Use the resulting SHA for
+evidence or as the base for new work. Do not compare a feature branch's `HEAD`
+to the product default branch as a freshness test.
 
-When the plugin is installed from a marketplace and is not a git checkout, skip the check and say so once.
+When deciding whether a PBI branch exists, query the product remote with
+`git -C $RepoPath ls-remote --exit-code origin "refs/heads/$PbiBranch"`.
+Only exit code `2` means absent; other nonzero results are errors. Do not use a
+cached ref for an absent branch. Stop if a required branch cannot be refreshed,
+or if fast-forwarding an existing local branch would discard work. Do not
+silently reset, rebase or rewrite a checkout.
 
 ## Routing
 
@@ -224,7 +237,7 @@ Read ${PLUGIN_ROOT}/policy/guidelines/agent-handoffs-and-review.md (review check
 
 Repository: <ABS_REPO>
 PR: !<id>  Source: <TASK_BRANCH>  Target: <PBI_BRANCH>
-Diff: git diff origin/<PBI_BRANCH>...<TASK_BRANCH>
+Diff: git diff <TARGET_SHA>...<SOURCE_SHA> (the refreshed product commits supplied in the brief)
 
 Task AB#<TaskId>: <title>   Parent PBI AB#<PBIId>
 Run folder: <RUN_FOLDER>
@@ -260,7 +273,7 @@ Reviewer closing lines (code, security and change-class reviewers):
 Write your full report to <RUN_FOLDER>/reports/<TaskId>-<role>-r<round>.md.
 Never put secrets, tokens or personal data in it.
 Record your verdict yourself, in a comment that starts "review_record:" and stays
-under 1,500 characters (verdict, head SHA, must-fix lines, new conditions):
+under 1,500 characters (verdict, source and target SHAs, must-fix lines, new conditions):
   New-PullRequestThread.ps1 -Repo <repo> -PullRequestId <id> -Comment (Get-Content -Raw <file>)
 End with the reviewer handback block and nothing else. Do not repeat the report.
 <Handback: reviewer block>
@@ -279,7 +292,7 @@ new commits touch.
 You did not write this code. You are security-review-agent.
 
 Repository: <ABS_REPO>
-Diff: git diff origin/<PBI_BRANCH>...<TASK_BRANCH>
+Diff: git diff <TARGET_SHA>...<SOURCE_SHA> (the refreshed product commits supplied in the brief)
 Routed because: <change class / override / always-on repo / diff touches X>
 
 Class 1 routes for independent security review and human approvals before merge;
@@ -305,7 +318,7 @@ ${PLUGIN_ROOT}/skills/review-db-pr/SKILL.md "Hard rules") and
 ${PLUGIN_ROOT}/policy/guidelines/data-persistence-and-migrations.md.
 
 Repository: <ABS_REPO>
-Diff: git diff origin/<PBI_BRANCH>...<TASK_BRANCH>
+Diff: git diff <TARGET_SHA>...<SOURCE_SHA> (the refreshed product commits supplied in the brief)
 DB files: <list>
 Coding standards: `inputs/coding-standards-<TaskId>.md` when present. Apply its
 relevant EF entity conventions to changed EF entity classes only, citing the
@@ -365,7 +378,7 @@ Read them with the read-only script; it never posts, replies or changes a status
     [-AuthorLike '<analyzer bot>*'] [-ContentLike 'review_record:*'] -OutFile <run folder>/inputs/<name>.json
 ```
 
-- `--followup sonar`: `-AuthorLike` with each account in `review.analyzerBots` from the config.
+- `--followup sonar`: `-AuthorLike` with each account in `review.analyzerBots` from the config. If no valid bot list is configured, report the missing or unusable key for this follow-up; never omit the filter.
 - Review records (resume rebuild of `conditions.md`): `-ContentLike 'review_record:*'`, on each task PR and the final PR.
 
 Keep the saved file unedited. Do not paste it into chat. If the call fails (for example `az` is not signed in), ask the user to paste the findings or to approve another read.
@@ -483,7 +496,7 @@ AB#<PBIId> — <PBI title>. Tasks: AB#<TaskId>, AB#<TaskId>, …
 
 ## Gates
 Change class: <n or none>. Human approver: <role>. Reviewers: <list>.
-Hexcie policy: <current @ sha | behind, proceeded on direction>.
+Hexcie plugin: <version from plugin.json>.
 
 ## Unresolved
 <or none>
@@ -521,7 +534,8 @@ From the config's `ado.states`; the standard Scrum names are shown (confirm with
 
 | Condition | State left | Report |
 |---|---|---|
-| Policy check behind and not directed | unchanged | commits behind + `git pull` |
+| Product ref cannot be refreshed | unchanged by the affected action | repository, ref and fetch error |
+| Task PR source or target moved since review | PR remains open | re-run reviews and ask for fresh merge direction |
 | No Tasks / AC `TBC` | unchanged | suggest refine-pbi |
 | Class 4 | Task In Progress | class and evidence; implementation stopped |
 | Class 1 approval missing | Task In Progress; PR remains open | required sign-off and evidence for the current PR head |

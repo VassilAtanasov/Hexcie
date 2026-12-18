@@ -1,6 +1,6 @@
 {
   "name": "hexcie",
-  "version": "0.2.2",
+  "version": "0.2.4",
   "description": "Hexcie orchestrates .NET coding agents on Azure DevOps work items.",
   "owner": {
     "name": "Vassil Atanasov",
@@ -11,7 +11,7 @@
       "name": "hexcie",
       "source": "./",
       "description": "Hexcie orchestrates .NET coding agents on Azure DevOps work items, with code in Azure DevOps or GitHub: refine-pbi, build-pbi, review-db-pr.",
-      "version": "0.2.2",
+      "version": "0.2.4",
       "category": "development",
       "homepage": "https://github.com/VassilAtanasov/Hexcie",
       "repository": "https://github.com/VassilAtanasov/Hexcie",
