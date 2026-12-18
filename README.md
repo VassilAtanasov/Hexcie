@@ -1,6 +1,6 @@
 # Hexcie
 
-**Plugin version: `0.2.1`** (see [`plugin.json`](plugin.json)).
+**Plugin version: `0.2.2`** (see [`plugin.json`](plugin.json)).
 
 Hexcie is an agent plugin for GitHub Copilot in VS Code: a .NET coding agent for teams that plan work on Azure DevOps boards, keep code in Azure DevOps or GitHub repositories (with Azure Pipelines or GitHub Actions), and run on Azure. It refines PBIs, builds a PBI through small reviewed PRs, and reviews database changes, under a written policy of approval gates and independent review. It is company-agnostic: everything about the company it serves lives in a local config file.
 

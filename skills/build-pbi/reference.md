@@ -88,7 +88,7 @@ QUESTIONS: <only what a human must decide, one line each, or none>
 Reviewer (code, security, any change-class reviewer):
 
 ```text
-VERDICT: PASS | REWORK | FAIL | STOP-CLASS-1
+VERDICT: PASS | REWORK | FAIL
 HEAD: <sha reviewed>
 REPORT: <path>
 THREAD: <review_record thread id>
@@ -196,7 +196,9 @@ first identify the test framework, analyzer configuration and relevant package
 versions in each changed project, then apply only compatible rules and run its
 check before handing back. A rule hit on a new line is not done.
 Change only this repository. Never log secrets or personal data.
-If the change hits approval class 1 or 4, stop and say so.
+If the change hits class 1, continue implementation and report the required
+independent security review and human approvals before merge. Class 4 still
+stops implementation and is reported to the orchestrator.
 Commit: "AB#<TaskId> <imperative intent>" with body "Parent PBI AB#<PBIId>."
 
 Write the task PR description to pr/<TaskId>.md, under 4,000 characters, in this shape:
@@ -280,12 +282,17 @@ Repository: <ABS_REPO>
 Diff: git diff origin/<PBI_BRANCH>...<TASK_BRANCH>
 Routed because: <change class / override / always-on repo / diff touches X>
 
-Class 1 (crypto, secrets, HSM, inter-service auth internals) = STOP.
+Class 1 routes for independent security review and human approvals before merge;
+classification alone is not STOP. Report actual must-fix security findings as
+FAIL with evidence. A review PASS does not replace the required human sign-offs.
 Secrets or personal data in the diff = FAIL.
 
 Read <RUN_FOLDER>/conditions.md and check the open rows that apply to Task <TaskId> or to "all".
 
-Verdict is PASS, FAIL or STOP-CLASS-1, with mitigations and evidence in the report.
+Verdict is PASS, REWORK or FAIL, with mitigations and evidence in the report.
+For Class 1, list required qualified-engineer sign-off and Product Owner
+confirmation (when business access rules change) under `NEW-CONDITIONS`, applying
+to `approver`. Do not use class classification alone as STOP or FAIL.
 <Reviewer closing lines>
 ```
 
@@ -516,7 +523,8 @@ From the config's `ado.states`; the standard Scrum names are shown (confirm with
 |---|---|---|
 | Policy check behind and not directed | unchanged | commits behind + `git pull` |
 | No Tasks / AC `TBC` | unchanged | suggest refine-pbi |
-| Class 1 or 4 | Task In Progress | class and evidence |
+| Class 4 | Task In Progress | class and evidence; implementation stopped |
+| Class 1 approval missing | Task In Progress; PR remains open | required sign-off and evidence for the current PR head |
 | 3 review or QA loops | Task In Progress, PBI Committed | must-fix list |
 | User declines a merge | Task In Progress | PR link |
 | `Complete-PullRequest` refuses | Task In Progress | gate blocker |

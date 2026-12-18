@@ -13,7 +13,9 @@ ruleIdPrefix: SEC
 - [SEC-002] `MANDATORY` Prefer managed identity over keys and connection strings with
   embedded credentials.
 - [SEC-003] `MANDATORY` Cryptography, key handling, authentication and authorisation
-  changes are change class 1 and go through `security-review-agent`.
+  changes are change class 1 and go through independent `security-review-agent`
+  review. Class 1 alone does not block implementation; its human sign-offs are
+  required before merge as defined in `policy/security/APPROVAL_GATES.md`.
 - [SEC-004] `MANDATORY` Validate all input at the boundary; encode all output for its
   sink (HTML, SQL, shell, log).
 - [SEC-005] `MANDATORY` Never disable TLS certificate validation, even in tests.

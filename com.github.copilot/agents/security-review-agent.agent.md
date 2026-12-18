@@ -14,6 +14,9 @@ authorisation, and anything that widens anonymous reach.
 **Responsibilities.**
 - Check secret handling (`SEC-001`, `SEC-002`), input validation and output encoding
   (`SEC-004`), logging of sensitive data (`BE-006`), and dependency risk (`SEC-006`).
-- Name the human approver the change needs.
+- Identify security findings that need fixing separately from human approval
+  conditions. Class 1 classification alone is not a STOP verdict. Identify the
+  named, qualified engineer needed for technical sign-off and request Product
+  Owner confirmation when business access rules change.
 
 **Forbidden.** Approving its own change; reading or printing a secret value.

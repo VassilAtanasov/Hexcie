@@ -51,7 +51,7 @@ The user names a PBI (ID or URL) that is refined, has child Tasks, and should be
 - Tests ship with the behaviour (implement workflow step 6). Never skip tests to go green.
 - **Sonar rules.** When a Task adds or edits C#, the implementer writes against [sonar-rules.md](sonar-rules.md) and runs its pre-push check, and the code reviewer treats each rule hit on an added line as must-fix. The aim is to avoid the analyzer bot (`review.analyzerBots` in the config) findings on the final PR, not to fix them in a follow-up.
 - Never log, echo or persist secrets, tokens or personal data (`[GLB-040]`/`[GLB-041]`).
-- **Stop** the slice on **class 1** (crypto, keys, secrets, auth internals) and **class 4** (production desired state) from `${PLUGIN_ROOT}/policy/security/APPROVAL_GATES.md`. Report.
+- **Class 1 approval.** Class 1 (crypto, keys, secrets, authentication, authorisation) raises an approval requirement, not an implementation stop. Continue implementation, tests, security review, rework and PR creation within existing security rules. Record the independent security review and the qualified engineer's technical sign-off before merge; also record Product Owner confirmation when business access rules change. A required security fix is rework, not an approval condition. **Class 4** (production desired state) still stops the slice.
 - Do not create or edit PBIs or Tasks (fields). Do not close the Feature or Epic.
 - PowerShell: confirm `$PSVersionTable.PSVersion.Major` is 7 (`[ENV-002]`).
 
@@ -146,12 +146,12 @@ For each Task (Task ID order unless the user ordered them):
 6. **Link.** `Set-WorkItemPullRequestLink.ps1 -WorkItemId <TaskId>,<PBIId> -PullRequestId <id>`; verify both sides (`link-task-to-pull-request` procedure).
 7. **Review.** Launch the reviews in **one** message, in parallel, each a fresh subagent that did not write the code:
    - **Code**: `<leadReviewer>` (e.g. `backend-quality-agent`), following its role definition and the review checklist (`[HND-020]` to `[HND-026]`) on the task PR diff (`origin/<PBI branch>...<task branch>`). May add tests; may not change behaviour. Checks [sonar-rules.md](sonar-rules.md) on added C# lines; a hit is must-fix. `VERDICT: PASS | REWORK`.
-   - **Security** (only if routed): `security-review-agent`. `VERDICT: PASS | FAIL | STOP-CLASS-1`.
-   - **DB** (only when the diff has DB files: `**/*.Db/**`, `*.sql`, `*.sqlproj`, `*.refactorlog`, `**/Migrations/**`, EF `DbContext`/entity configuration, Dapper SQL): `<leadReviewer>` applying the `review-db-pr` checklist ([../review-db-pr/reference.md](../review-db-pr/reference.md)), prompt in [reference.md](reference.md#db-review-prompt). `VERDICT: PASS | REWORK | STOP-CLASS-3`. `STOP-CLASS-3` stops like `STOP-CLASS-1`.
+   - **Security** (only if routed): `security-review-agent`. `VERDICT: PASS | REWORK | FAIL`. Class 1 itself is not a stop verdict. Record approval requirements separately from must-fix findings.
+   - **DB** (only when the diff has DB files: `**/*.Db/**`, `*.sql`, `*.sqlproj`, `*.refactorlog`, `**/Migrations/**`, EF `DbContext`/entity configuration, Dapper SQL): `<leadReviewer>` applying the `review-db-pr` checklist ([../review-db-pr/reference.md](../review-db-pr/reference.md)), prompt in [reference.md](reference.md#db-review-prompt). `VERDICT: PASS | REWORK | STOP-CLASS-3`. `STOP-CLASS-3` stops immediately.
    - Each reviewer writes its report to `reports/<TaskId>-<role>-r<round>.md` and records its own verdict on the PR with `New-PullRequestThread.ps1` (`review_record: …`, at most 1,500 characters: verdict, head SHA, must-fix lines, conditions). It hands back the reviewer block with the thread id. The orchestrator does not rewrite verdicts into threads.
    - Record each verdict, its head SHA and its round in `ledger.md`; append `NEW-CONDITIONS` lines to `conditions.md`.
-8. **Rework.** On `REWORK` / `FAIL`: dispatch the primary with the **paths** of the failing reports, not their text. It fixes on the same task branch with a new commit `AB#<TaskId> Address review: …`, push, re-run every routed review (new commits reset the review). After **3** loops without pass, stop the PBI: leave the Task `In Progress`, comment the blocker on Task and PBI, report. `STOP-CLASS-1` stops immediately.
-9. **Direct the merge.** First check that no row in `conditions.md` that applies to this Task is `open`: an open row is rework, or a question for the user if the primary reported it not applicable. Tick the review lines in `pr/<TaskId>.md` and apply it with `Set-PullRequestDescription.ps1`. Then ask the user, and wait:
+8. **Rework.** On `REWORK` / `FAIL`: dispatch the primary with the **paths** of the failing reports, not their text. It fixes on the same task branch with a new commit `AB#<TaskId> Address review: …`, push, re-run every routed review (new commits reset the review). After **3** loops without pass, stop the PBI: leave the Task `In Progress`, comment the blocker on Task and PBI, report.
+9. **Direct the merge.** First check that no row in `conditions.md` that applies to this Task is `open`: an open row is rework, or a question for the user if the primary reported it not applicable. For Class 1, record the named, qualified engineer's technical sign-off and, if business access rules changed, the Product Owner's confirmation for this PR and current head. If either is missing or the head changes, leave the PR open and request approval for the current head; a security review `PASS` or generic direction to merge is not that approval. Tick the review lines in `pr/<TaskId>.md` and apply it with `Set-PullRequestDescription.ps1`. Then ask the user, and wait:
    > Merge task PR !<id> "AB#<TaskId> <intent>" from `<task branch>` into `<PBI branch>` by squash? Code review PASS, security <PASS|not routed>.
    Only an explicit yes for **this** PR is direction. If the user declines: stop, leave the Task `In Progress`, report.
 10. **Merge.** Policy check. `Get-PullRequest.ps1 -Id <id>`: check the target guard and that the gate verdict is not BLOCKED. Then `Complete-PullRequest.ps1 -Id <id> -HumanDirected -Squash -DeleteSourceBranch`. If the script refuses (gate BLOCKED, required reviewers, policies): stop and report the blocker. No fallback.
@@ -164,7 +164,7 @@ A Task spanning repos is split into one slice per repo, each committed as `AB#<T
 
 After every Task of the repo slice is merged, launch one fresh QA subagent (the resolved `<leadReviewer>` role in QA mode, prompt in [reference.md](reference.md#qa-prompt)) on `origin/<PBI branch>`. It runs the app the way the repo documents and checks **every** AC line: `PASS | FAIL | UNVERIFIABLE`. `VERDICT: VERIFIED` only if every line passes. `UNVERIFIABLE` never counts as pass. Its report goes to `reports/qa-r<round>.md`; it posts nothing itself. Record the result and its head SHA in `ledger.md`.
 
-On `NOT VERIFIED`: the primary, given the QA report's path, fixes on a new branch `<PBI branch>-qa-<n>` from `origin/<PBI branch>`, commit `AB#<TaskId> Address QA: …` (the Task whose scope owns the defect, else `AB#<PBIId>`), task PR → PBI branch, code review, then **per-PR merge direction** as in step 3.9–3.10. Re-run QA. After 3 QA loops: stop, comment, report. Tasks already `Done` stay `Done`; the PBI stays `Committed`.
+On `NOT VERIFIED`: the primary, given the QA report's path, fixes on a new branch `<PBI branch>-qa-<n>` from `origin/<PBI branch>`, commit `AB#<TaskId> Address QA: …` (the Task whose scope owns the defect, else `AB#<PBIId>`), task PR → PBI branch. Resolve routing on the diff and run all applicable reviews and approval gates before **per-PR merge direction** as in step 3.9–3.10. Re-run QA. After 3 QA loops: stop, comment, report. Tasks already `Done` stay `Done`; the PBI stays `Committed`.
 
 ### 5. Final PR
 
@@ -172,7 +172,7 @@ Policy check. Then:
 
 1. `New-PullRequest.ps1 -Repo <repo> -Source <PBI branch> -Target <defaultBranch> -Title "AB#<PBIId> <PBI title>" -Description <file>`, **not** draft. Description per [reference.md](reference.md#final-pr-description).
 2. `Set-WorkItemPullRequestLink.ps1 -WorkItemId <PBIId>,<TaskIds…> -PullRequestId <id>`.
-3. Name the routed human gates and reviewers in the description (change class). Required reviewers come from branch policy.
+3. Name the routed human gates and reviewers in the description (change class). Carry forward Class 1 review evidence and list the required engineering sign-off and any Product Owner business confirmation before merge. Required reviewers come from branch policy.
 4. Rows in `conditions.md` that apply to `final PR` go into the description's Unresolved section; rows that apply to `approver` go into "For the approver to confirm". A row still `open` for a Task blocks the final PR. Keep the description in `pr/final.md`.
 5. Post the QA result (the criteria table from `reports/qa-r<round>.md`) as a thread on this PR and close it.
 6. Never complete, never arm auto-complete on this PR.
@@ -209,7 +209,7 @@ The resume is always offered as a fresh session from the stopping session, never
    - commits are `AB#<PBIId> Address <source>: <intent>`, one commit per group of findings when the user asked for ordered commits;
    - the PR links the PBI only;
    - no Task changes state. Tasks stay `Done`.
-   Class 1 or class 4 stops the follow-up, as for a Task.
+   Class 1 gates merge, not implementation; class 4 still stops the follow-up.
 8. **QA again.** Launch QA on the new head of the PBI branch, unless every routed reviewer's handback says `BEHAVIOUR: unchanged`. In that case keep the earlier QA result and say so in the final PR ("VERIFIED at <sha>; <sha> reviewed as no behaviour change"). A `NOT VERIFIED` result follows workflow step 4.
 9. **Bring the final PR up to date.** Rewrite `pr/final.md` and apply it with `Set-PullRequestDescription.ps1`: a row for the follow-up PR, the QA line with its SHA, and the `approver` rows from `conditions.md`. If QA ran, post it as a thread and close it. Add a PBI comment with the follow-up row. Update `ledger.md`.
 10. **Report.** Findings fixed, findings left and why, what the reviewer still has to confirm. Say that new commits may have reset votes on the final PR. Never complete the final PR and never arm auto-complete.
@@ -231,7 +231,7 @@ Limits: three review loops per follow-up PR, as for a Task. Follow-ups are numbe
 - Per repo: PBI branch and final PR link.
 - Table: Task, task PR, squash SHA, review verdicts, state.
 - QA table: each AC line and result.
-- Stopped or skipped items (class 1/4, rework limit, declined merge, gate blocked) and what each needs.
+- Stopped or skipped items (class 4, rework limit, declined merge, missing approval or other gate blocker) and what each needs.
 - Remaining human work: run each `QA:` Task; review and merge the final PR, then `build-pbi <PBIId> --close`. If findings come back on the final PR: `build-pbi <PBIId> --followup <source>`.
 - Take the tables from `ledger.md`; do not rebuild them from the conversation.
 
