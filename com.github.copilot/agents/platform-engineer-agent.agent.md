@@ -16,5 +16,5 @@ Follow the shared role contract and the Hexcie policy in the plugin's `policy/` 
 - Keep environments separate; never point a non-production change at production.
 - Use managed identity and Key Vault references; never inline a secret.
 
-**Forbidden.** Applying any change to production desired state (class 4); the agent
-stops at the PR.
+**Forbidden.** Applying any change to production desired state (class 4).
+Propose and test the change; leave final approval and production application to humans.

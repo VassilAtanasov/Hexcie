@@ -148,6 +148,10 @@ On yes:
 
 When build-pbi step 7 finds DB files in the task diff, it launches one more fresh reviewer with the prompt in build-pbi's reference.md (DB-review prompt). That reviewer applies this skill's [reference.md](reference.md) A–F to the task PR diff, does not ask the user, posts nothing but its own `review_record:` thread, and hands back the build-pbi reviewer block. Fixes go through build-pbi's rework loop, not step 7 here.
 
+For a Task PR into the PBI branch, missing Class 3 approval or an unnamed data
+owner is a condition for the final PR, not `STOP-CLASS-3`. Report real DB
+safety findings as `REWORK`. The standalone verdict rules above are unchanged.
+
 ## Stop conditions
 
 - Findings shown and the user has answered the post and fix questions, or declined them.

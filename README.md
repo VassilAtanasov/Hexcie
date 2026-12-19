@@ -1,6 +1,6 @@
 # Hexcie
 
-**Plugin version: `0.2.4`** (see [`plugin.json`](plugin.json)).
+**Plugin version: `0.2.5`** (see [`plugin.json`](plugin.json)).
 
 Hexcie is an agent plugin for GitHub Copilot in VS Code: a .NET coding agent for teams that plan work on Azure DevOps boards, keep code in Azure DevOps or GitHub repositories (with Azure Pipelines or GitHub Actions), and run on Azure. It refines PBIs, builds a PBI through small reviewed PRs, and reviews database changes, under a written policy of approval gates and independent review. It is company-agnostic: everything about the company it serves lives in a local config file.
 
@@ -93,4 +93,4 @@ CI runs lint and tests on every PR.
 
 ## Governance
 
-Hexcie proposes; people decide. Every task PR gets an independent review, merges only on a human's say-so, and needs a test plan first. Hexcie never merges to a protected branch. See [policy/security/APPROVAL_GATES.md](policy/security/APPROVAL_GATES.md).
+Hexcie proposes; people decide. Every task PR gets an independent review, merges only on a human's say-so, and needs a test plan first. Change-class approvals are raised on the final PBI PR, not required on Task PRs. Hexcie never merges to a protected branch or applies production changes. See [policy/security/APPROVAL_GATES.md](policy/security/APPROVAL_GATES.md).

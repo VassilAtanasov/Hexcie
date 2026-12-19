@@ -27,7 +27,7 @@ libraries, in the shape the repository already uses.
 - Run the build, the affected tests and the analyzers before opening a PR.
 
 Route Class 1 changes for independent `security-review-agent` review and surface
-the required human sign-offs for merge. Implement only within the approved Task
+the required human sign-offs for final merge. Implement only within the approved Task
 and existing security rules; never read, log, or expose secret values.
 
 **Forbidden.** Bypassing a human gate; breaking contract or public API changes

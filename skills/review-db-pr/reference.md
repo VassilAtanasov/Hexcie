@@ -16,7 +16,7 @@ Borrowed ideas: `hmohamed01/SQL-Expert` (`sql-expert/SKILL.md`: SARGable predica
 |---|---|---|
 | DAT-001 | must | Schema changes go through the repository's one mechanism: EF Core migrations, a DACPAC `.sqlproj`, or versioned SQL scripts. A second mechanism, or runtime `CREATE`/`ALTER` outside it, is must-fix. |
 | DAT-002 | must | A service uses only its own database: no three-part names to another database, synonyms, linked servers or another service's connection string. |
-| DAT-003 | must | Backward compatible with the running version (add, migrate, remove later). A destructive or cross-database change needs the class 3 gate and a named data owner in the PR description, else `STOP-CLASS-3`. |
+| DAT-003 | must | Backward compatible with the running version (add, migrate, remove later). A destructive or cross-database change needs the class 3 gate and a named data owner on the destination PR. In build-pbi, record this for the final PR instead of stopping the Task review. |
 | DAT-004 | must | Sensitive fields are encrypted or hashed at rest the way the repository already does it. Route to `security-review-agent`. |
 | DAT-005 | must | SQL built from input is parameterised. |
 | DAT-006 | should | Timestamps in UTC; audit columns where the table family has them. |
