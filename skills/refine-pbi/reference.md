@@ -85,7 +85,7 @@ Repeat the acceptance-criterion block once per criterion the slice covers. Pair 
   <li><b>Peers:</b> {services called, and how they are resolved, or none}</li>
   <li><b>Sensitive data:</b> {boundary, or not in scope}</li>
   <li><b>Contracts:</b> {only names evidenced in source or an accepted ADR}</li>
-  <li><b>Security review:</b> {not required | required for the PR, because …; human approvals required before merge: qualified engineer sign-off and, if business access rules change, Product Owner confirmation}</li>
+  <li><b>Security review:</b> {not required | required for the Task PR, because …; human approvals on the final PBI PR: qualified engineer sign-off and, if business access rules change, Product Owner confirmation}</li>
 </ul>
 
 <p><b>Coding standards:</b> {configured pinned revision and applicable source paths, or none}. {Requirements affecting this slice and any unresolved conflict; do not silently change existing contracts or frameworks.}</p>

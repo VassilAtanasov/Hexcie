@@ -29,7 +29,7 @@ A reviewer checks every item and records a verdict per item.
   documents for findings.
 - [HND-023] `MANDATORY` Security floor: no secrets or clear-text sensitive data;
   class 1 changes receive independent `security-review-agent` review, with the
-  human sign-offs recorded before merge. Class 1 alone does not block implementation.
+  human sign-offs recorded before final merge. Class 1 alone does not block implementation.
 - [HND-024] `MANDATORY` Contracts: API and message contract changes are additive, or
   versioned with the producer and consumer owners named.
 - [HND-025] `MANDATORY` Tests: a behaviour change ships with tests at the
@@ -42,7 +42,8 @@ A reviewer checks every item and records a verdict per item.
 - [HND-030] `MANDATORY` All agent output is a proposal. Humans hold merge and deploy
   authority, except the directed merge in `[GLB-024]`.
 - [HND-031] `MANDATORY` A change in an approval class needs the human gate and named
-  reviewer in [`../security/APPROVAL_GATES.md`](../security/APPROVAL_GATES.md).
+  reviewer at the final merge as defined in
+  [`../security/APPROVAL_GATES.md`](../security/APPROVAL_GATES.md).
 - [HND-033] `MANDATORY` A merge waits until the PR's test plan is complete: items an
   agent or CI can verify are checked by them, items that need judgement are
   confirmed by the accountable reviewer. ([ADR-0004](../adr/ADR-0004-test-plan-before-merge.md))

@@ -47,12 +47,13 @@ delivers findings and no branch.
 
 - [GLB-021] `MANDATORY` The change classes in
   [`../security/APPROVAL_GATES.md`](../security/APPROVAL_GATES.md) need a human
-  approval gate and a named reviewer before merge.
+  approval gate and a named reviewer before final merge, not before Task PR
+  merges into a PBI branch.
 - [GLB-022] `MANDATORY` One repository and one bounded context per PR. No incidental
   cross-repository edits.
 - [GLB-023] `MANDATORY` Before merge, every check configured on the PR passes:
   required reviewer approvals, branch policies, the test plan complete, and any
-  approval gate the change class needs.
+  approval gate the change class needs at final merge.
 - [GLB-024] `MANDATORY` An agent never completes a merge, and never arms
   auto-complete, unless a human directs that specific action in the current session.
   Direction is per PR and per action; an earlier "go ahead" is not direction. Arming
@@ -76,7 +77,7 @@ delivers findings and no branch.
 - [GLB-042] `MANDATORY` Changes to cryptography, keys, secrets, or authentication and
   authorisation configuration go through independent `security-review-agent`
   review (change class 1). Class 1 alone does not block implementation, testing,
-  or PR creation; its human sign-offs are required before merge.
+  or PR creation; its human sign-offs are required before final merge.
 
 ## Consistency
 

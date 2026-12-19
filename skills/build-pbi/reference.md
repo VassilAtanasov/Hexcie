@@ -76,7 +76,7 @@ Every subagent ends with exactly the block for its role, at most 200 words, and 
 Implementer:
 
 ```text
-RESULT: DONE | BLOCKED | STOP-CLASS-<n>
+RESULT: DONE | BLOCKED
 HEAD: <commit sha>
 TESTS: <project>: <passed>/<failed>; …
 REPORT: <path>
@@ -209,9 +209,9 @@ first identify the test framework, analyzer configuration and relevant package
 versions in each changed project, then apply only compatible rules and run its
 check before handing back. A rule hit on a new line is not done.
 Change only this repository. Never log secrets or personal data.
-If the change hits class 1, continue implementation and report the required
-independent security review and human approvals before merge. Class 4 still
-stops implementation and is reported to the orchestrator.
+Implement and test within existing safety rules. Report applicable change
+classes to the orchestrator for independent review and final PR approval.
+Never deploy or apply changes to production.
 Commit: "AB#<TaskId> <imperative intent>" with body "Parent PBI AB#<PBIId>."
 
 Write the task PR description to pr/<TaskId>.md, under 4,000 characters, in this shape:
@@ -295,7 +295,7 @@ Repository: <ABS_REPO>
 Diff: git diff <TARGET_SHA>...<SOURCE_SHA> (the refreshed product commits supplied in the brief)
 Routed because: <change class / override / always-on repo / diff touches X>
 
-Class 1 routes for independent security review and human approvals before merge;
+Class 1 routes for independent security review and human approvals on the final PR;
 classification alone is not STOP. Report actual must-fix security findings as
 FAIL with evidence. A review PASS does not replace the required human sign-offs.
 Secrets or personal data in the diff = FAIL.
@@ -330,8 +330,9 @@ Read <RUN_FOLDER>/conditions.md and check the open rows that apply to Task <Task
 
 Apply every SCH rule to every table and column in the diff. Do not ask the user,
 deploy anything, or post per-finding threads. Do not change code.
-Verdict is PASS (no must-fix), REWORK, or STOP-CLASS-3 (destructive or cross-database
-change without a named data owner). Every must-fix has file:line and a rule id.
+Verdict is PASS (no must-fix) or REWORK. Every must-fix has file:line and a rule id.
+Record any Class 3 data-owner approval under NEW-CONDITIONS for `approver`,
+without treating the missing approval as a Task finding.
 <Reviewer closing lines>
 ```
 
@@ -537,8 +538,6 @@ From the config's `ado.states`; the standard Scrum names are shown (confirm with
 | Product ref cannot be refreshed | unchanged by the affected action | repository, ref and fetch error |
 | Task PR source or target moved since review | PR remains open | re-run reviews and ask for fresh merge direction |
 | No Tasks / AC `TBC` | unchanged | suggest refine-pbi |
-| Class 4 | Task In Progress | class and evidence; implementation stopped |
-| Class 1 approval missing | Task In Progress; PR remains open | required sign-off and evidence for the current PR head |
 | 3 review or QA loops | Task In Progress, PBI Committed | must-fix list |
 | User declines a merge | Task In Progress | PR link |
 | `Complete-PullRequest` refuses | Task In Progress | gate blocker |
